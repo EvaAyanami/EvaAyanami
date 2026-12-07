@@ -177,4 +177,6 @@ T.update({
 "utilise sur Ko-fi la même adresse e-mail que ton compte, ou écris ton pseudo dans le message :": ("use the same email address on Ko-fi as on your account, or write your username in the message:", "verwende auf Ko-fi dieselbe E-Mail-Adresse wie in deinem Konto oder schreibe deinen Benutzernamen in die Nachricht:", "usa en Ko-fi el mismo correo que en tu cuenta, o escribe tu usuario en el mensaje:"),
 "Écris ton pseudo dans le message Ko-fi :": ("Write your username in the Ko-fi message:", "Schreibe deinen Benutzernamen in die Ko-fi-Nachricht:", "Escribe tu usuario en el mensaje de Ko-fi:"),
 "Paiement sur Ko-fi (carte ou PayPal) : écris ton pseudo dans le message, voir ci-dessous.": ("Payment on Ko-fi (card or PayPal): write your username in the message, see below.", "Zahlung auf Ko-fi (Karte oder PayPal): Schreibe deinen Benutzernamen in die Nachricht, siehe unten.", "Pago en Ko-fi (tarjeta o PayPal): escribe tu usuario en el mensaje, ver abajo."),
+"jours": ("days", "Tage", "días"),
+"autre montant : au prorata": ("other amount: pro rata", "anderer Betrag: anteilig", "otro importe: proporcional"),
 })

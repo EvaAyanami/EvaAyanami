@@ -219,7 +219,7 @@ export default function Premium() {
             : 'Le paiement en ligne n’est pas encore activé sur ce serveur : obtiens une clé auprès de l’administrateur ou sur le Discord de la communauté, puis active-la ci-dessous.'}
       </p>
 
-      {plan?.kofi && <KofiCard kofi={plan.kofi} />}
+      {plan?.kofi && <KofiCard kofi={plan.kofi} offers={shop.data?.offers ?? []} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Activer une clé */}
@@ -343,7 +343,7 @@ export default function Premium() {
 }
 
 /** Paiement par Ko-fi : abonnement mensuel ou achat ponctuel, rattaché au compte par le pseudo ou l'e-mail. */
-function KofiCard({ kofi }: { kofi: { page: string; tiers: string; shop: string; tag: string; auto: boolean } }) {
+function KofiCard({ kofi, offers }: { kofi: { page: string; tiers: string; shop: string; tag: string; auto: boolean }; offers: { id: string; priceCents: number; days: number; label: string }[] }) {
   const { toast } = useFeedback();
   const copy = () => {
     navigator.clipboard?.writeText(kofi.tag).then(
@@ -357,6 +357,16 @@ function KofiCard({ kofi }: { kofi: { page: string; tiers: string; shop: string;
         <div className="flex-1">
           <h2 className="section-title flex items-center gap-2">☕ {t('Soutenir Codemori sur Ko-fi')}</h2>
           <p className="muted mt-1 text-sm">{t('Abonnement mensuel ou paiement ponctuel, par carte ou PayPal. Chaque paiement ajoute du Premium à ton compte.')}</p>
+          {offers.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+              {offers.map((o) => (
+                <span key={o.id} className="rounded-full bg-brand-50 px-3 py-1 text-brand-700 dark:bg-brand-500/15 dark:text-brand-200">
+                  {euros(o.priceCents)} = {o.days} {t('jours')}
+                </span>
+              ))}
+              <span className="muted rounded-full px-1 py-1">{t('autre montant : au prorata')}</span>
+            </div>
+          )}
           <div className="mt-4 rounded-2xl bg-ink-50 p-3 text-sm dark:bg-ink-800/60">
             {kofi.auto ? (
               <>

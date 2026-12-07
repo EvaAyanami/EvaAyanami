@@ -22,8 +22,8 @@ const LABELS: Record<string, string> = {
   adRewardEnergy: 'Énergie gagnée par publicité',
   adRewardRuns: 'Exécutions gagnées par publicité',
   bannerAds: 'Bannière discrète (AdSense) pour les comptes gratuits',
-  kofiSubscriptionDays: 'Ko-fi : jours de Premium par mois d’abonnement payé',
-  kofiDonationsGivePremium: 'Ko-fi : un don ≥ prix d’un mois donne du Premium au prorata',
+  kofiSubscriptionGraceDays: 'Ko-fi : jours offerts en plus à chaque mensualité (marge)',
+  kofiDonationsGivePremium: 'Ko-fi : les dons donnent aussi du Premium (selon la grille de prix)',
   cardAds: 'Encarts publicitaires dans les pages (comptes gratuits)',
   aiPremiumOnly: 'Assistante IA réservée à Premium',
   premiumPriceLabel: 'Prix affiché de l’abonnement',
@@ -141,7 +141,7 @@ function KofiPayments() {
     <div className="card">
       <h2 className="section-title mb-1">☕ Paiements Ko-fi</h2>
       <p className="muted mb-3 text-xs">
-        {data.count} paiement(s) · {euros(data.totalCents)} au total. Sans compte reconnu (ni pseudo#1234 dans le message, ni même e-mail), une clé est générée et envoyée par e-mail : tu peux aussi la transmettre toi-même.
+        {data.count} paiement(s) · {euros(data.totalCents)} au total. Jours calculés sur le montant, selon la grille de la boutique (4,99 € = 30 j, 9,98 € = 60 j, 12,50 € = 90 j, le reste au prorata). Sans compte reconnu (ni pseudo#1234 dans le message, ni même e-mail), une clé est générée et envoyée par e-mail : tu peux aussi la transmettre toi-même.
       </p>
       {!data.payments.length ? (
         <p className="muted text-sm">Aucun paiement reçu pour l’instant.</p>
