@@ -129,7 +129,8 @@ const levelFileSchema = z.object({
   chapters: z.array(chapterSchema),
 });
 
-const perLang = z.object({ rust: z.string().optional(), cpp: z.string().optional(), java: z.string().optional() });
+export const PROJECT_LANGS = ['rust', 'cpp', 'java', 'python', 'php', 'web'] as const;
+const perLang = z.object(Object.fromEntries(PROJECT_LANGS.map((l) => [l, z.string().optional()])) as Record<(typeof PROJECT_LANGS)[number], z.ZodOptional<z.ZodString>>);
 
 const projectStep = z.object({
   id: z.string(),
@@ -138,7 +139,10 @@ const projectStep = z.object({
   hints: z.array(z.string()).default([]),
   starters: perLang,
   solutions: perLang,
-  tests: z.array(testCase).min(1),
+  tests: z.array(testCase).default([]),
+  /** Projets HTML/CSS : vérifications du document (comme les exercices de la piste Web). */
+  checks: z.array(webCheck).default([]),
+  require: z.array(rule).default([]),
   xp: z.number().int().default(30),
 });
 
@@ -150,7 +154,9 @@ const projectSchema = z.object({
   description: z.string(),
   objectives: z.array(z.string()),
   constraints: z.array(z.string()),
-  languages: z.array(z.enum(['rust', 'cpp', 'java'])),
+  languages: z.array(z.enum(PROJECT_LANGS)).min(1),
+  /** Piste à laquelle le projet est rattaché (ex. hardware) ; par défaut, celle de ses langages. */
+  track: z.string().optional(),
   steps: z.array(projectStep).min(1),
 });
 export type ProjectDef = z.infer<typeof projectSchema>;
@@ -164,7 +170,7 @@ const languageSchema = z.object({
   version: z.string(),
   fileName: z.string(),
   order: z.number().int(),
-  category: z.enum(['code', 'web', 'graphics', 'hardware']).default('code'),
+  category: z.enum(['code', 'web', 'graphics', 'hardware', 'network']).default('code'),
   runtime: z.enum(['runner', 'web', 'none']).default('runner'),
   icon: z.string().default('💻'),
 });
@@ -287,7 +293,21 @@ export async function loadContent(dir: string): Promise<ContentBundle> {
         }
       }
   }
-  for (const p of bundle.projects) for (const s of p.steps) check(s.id, p.file);
+  for (const p of bundle.projects) {
+    if (slugs.has(`projet:${p.slug}`)) errors.push(`Slug de projet dupliqué « ${p.slug} »`);
+    slugs.add(`projet:${p.slug}`);
+    const web = p.languages.includes('web');
+    if (web && p.languages.length > 1) errors.push(`${p.file}: ${p.slug} — un projet web ne mélange pas d’autres langages`);
+    for (const s of p.steps) {
+      check(s.id, p.file);
+      for (const l of p.languages) {
+        if (!s.solutions[l]) errors.push(`${p.file}: ${s.id} — solution ${l} manquante`);
+        if (!s.starters[l] && s.starters[l] !== '') errors.push(`${p.file}: ${s.id} — code de départ ${l} manquant`);
+      }
+      if (web && !s.checks.length) errors.push(`${p.file}: ${s.id} — vérifications (checks) manquantes`);
+      if (!web && !s.tests.length) errors.push(`${p.file}: ${s.id} — tests manquants`);
+    }
+  }
   for (const p of bundle.placement) for (const q of p.questions) check(q.id, `placement-${p.language}`);
   if (errors.length) throw new Error(`Contenu invalide :\n${errors.join('\n')}`);
   return bundle;
@@ -419,6 +439,7 @@ export async function importContent(bundle: ContentBundle, { force = false, log 
       objectives: p.objectives,
       constraints: p.constraints,
       languages: p.languages,
+      track: p.track ?? null,
     };
     const existing = await prisma.project.findUnique({ where: { slug: p.slug } });
     let projectId = existing?.id;
@@ -438,8 +459,8 @@ export async function importContent(bundle: ContentBundle, { force = false, log 
         title: s.title,
         prompt: s.prompt,
         concepts: [],
-        content: { starters: s.starters, visibleTests: s.tests.filter((t) => !t.hidden), rules: [] },
-        solution: { solutions: s.solutions, tests: s.tests, require: [], forbid: [], explanation: '' },
+        content: { starters: s.starters, visibleTests: s.tests.filter((t) => !t.hidden), rules: [], checks: [...s.checks.map((c) => c.message), ...s.require.map((r) => r.message)] },
+        solution: { solutions: s.solutions, tests: s.tests, checks: s.checks, require: s.require, forbid: [], explanation: '' },
         hints: s.hints,
         xp: s.xp,
       };

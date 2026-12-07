@@ -157,6 +157,8 @@ model Project {
   objectives  String[]
   constraints String[]
   languages   String[]
+  /// Piste de rattachement (hardware, opengl…) ; vide = selon les langages
+  track       String?
   published   Boolean           @default(true)
   customized  Boolean           @default(false)
   steps       Exercise[]

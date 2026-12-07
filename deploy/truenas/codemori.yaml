@@ -120,6 +120,7 @@ services:
       # ADSENSE_CLIENT: ca-pub-XXXXXXXXXXXXXXXX
       # ADSENSE_SLOT_REWARD: "1234567890"
       # ADSENSE_SLOT_BANNER: "0987654321"
+      # ADSENSE_SLOT_CARD: "1122334455"
       # --- E-mails : vérification d'adresse à l'inscription, mot de passe oublié ---
       # SMTP_HOST: smtp-relay.brevo.com
       # SMTP_PORT: "587"

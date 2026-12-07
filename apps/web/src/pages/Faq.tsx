@@ -5,6 +5,7 @@ import { ChevronDown, MessageSquarePlus, Search } from 'lucide-react';
 import { PageTitle } from '../components/ui';
 import Mascot from '../components/Mascot';
 import { useI18n } from '../lib/i18n';
+import { AdCard } from '../lib/plan';
 
 interface QA {
   q: string;
@@ -118,6 +119,7 @@ export default function Faq() {
         </div>
         <Link to="/avis" className="btn-primary">{t('Donner mon avis')}</Link>
       </div>
+      <AdCard placement="faq" />
     </div>
   );
 }

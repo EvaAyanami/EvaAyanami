@@ -504,6 +504,192 @@ function Network() {
   );
 }
 
+
+/* ---------------- Modèle OSI / encapsulation ---------------- */
+const COUCHES = [
+  { n: '7 · Application', ex: 'HTTP, DNS, SSH', c: '#8b5cf6', h: 'Données' },
+  { n: '6 · Présentation', ex: 'TLS, encodage', c: '#a78bfa', h: '' },
+  { n: '5 · Session', ex: 'ouverture / fermeture', c: '#c4b5fd', h: '' },
+  { n: '4 · Transport', ex: 'TCP, UDP (ports)', c: '#3b6cf6', h: 'Segment' },
+  { n: '3 · Réseau', ex: 'IP (adresses IP)', c: '#06b6d4', h: 'Paquet' },
+  { n: '2 · Liaison', ex: 'Ethernet, Wi-Fi (MAC)', c: '#10b981', h: 'Trame' },
+  { n: '1 · Physique', ex: 'câble, ondes, fibre', c: '#f59e0b', h: 'Bits' },
+];
+function Osi() {
+  const [run, setRun] = useState(true);
+  const t = useTick(1100, run);
+  const k = t % (COUCHES.length * 2);
+  const descend = k < COUCHES.length;
+  const i = descend ? k : COUCHES.length * 2 - 1 - k;
+  return (
+    <Frame title="Le modèle OSI et l’encapsulation" running={run} onToggle={() => setRun((r) => !r)} caption={<>{descend ? 'À l’envoi, chaque couche ajoute son en-tête (encapsulation)' : 'À la réception, chaque couche retire son en-tête (désencapsulation)'} : <b>{COUCHES[i].n}</b> — {COUCHES[i].ex}.</>}>
+      <div className="grid gap-4 md:grid-cols-[1.2fr_1fr]">
+        <div className="space-y-1">
+          {COUCHES.map((c, j) => (
+            <motion.div key={c.n} animate={{ scale: j === i ? 1.04 : 1, opacity: j === i ? 1 : 0.55 }} className="flex items-center justify-between rounded-xl px-3 py-1.5 text-xs font-black text-white" style={{ background: c.c }}>
+              <span>{c.n}</span>
+              <span className="font-bold opacity-90">{c.ex}</span>
+            </motion.div>
+          ))}
+        </div>
+        <div className="flex flex-col items-center justify-center">
+          <div className="flex flex-wrap items-center justify-center gap-0.5 font-mono text-[11px] font-black">
+            {COUCHES.slice(3, 6).map((c, j) => {
+              const visible = (descend ? i : i) >= 3 + j && i <= 6;
+              return (
+                <AnimatePresence key={c.n}>
+                  {visible && (
+                    <motion.span initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} className="rounded px-1.5 py-1 text-white" style={{ background: c.c }}>
+                      {['TCP', 'IP', 'ETH'][j]}
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              );
+            }).reverse()}
+            <span className="rounded bg-violet-500 px-2 py-1 text-white">DONNÉES</span>
+          </div>
+          <div className="mt-2 text-xs font-bold text-ink-500">{COUCHES[i].h || 'Données'}</div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ---------------- Sous-réseaux (interactif) ---------------- */
+function Subnet() {
+  const [ip, setIp] = useState([192, 168, 1, 52]);
+  const [cidr, setCidr] = useState(24);
+  const n = ((ip[0] << 24) >>> 0) + (ip[1] << 16) + (ip[2] << 8) + ip[3];
+  const mask = cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
+  const net = (n & mask) >>> 0;
+  const bc = (net | (~mask >>> 0)) >>> 0;
+  const fmt = (x: number) => [24, 16, 8, 0].map((s) => (x >>> s) & 255).join('.');
+  const hosts = cidr >= 31 ? (cidr === 31 ? 2 : 1) : 2 ** (32 - cidr) - 2;
+  const bits = n.toString(2).padStart(32, '0');
+  return (
+    <Frame title="Adresse IP et masque" caption={<>Le masque <b>/{cidr}</b> garde les {cidr} premiers bits pour le <b>réseau</b> (en bleu) ; les {32 - cidr} autres numérotent les <b>machines</b> (en vert). Modifie l’adresse et le masque !</>}>
+      <div className="flex flex-wrap items-center justify-center gap-1 font-mono">
+        {ip.map((o, j) => (
+          <span key={j} className="flex items-center">
+            <input type="number" min={0} max={255} value={o} onChange={(e) => setIp(ip.map((x, k) => (k === j ? Math.max(0, Math.min(255, Number(e.target.value) || 0)) : x)))} className="input !w-20 !px-2 text-center font-black" />
+            {j < 3 && <span className="px-0.5 font-black">.</span>}
+          </span>
+        ))}
+        <span className="ml-1 font-black">/</span>
+        <input type="range" min={8} max={30} value={cidr} onChange={(e) => setCidr(Number(e.target.value))} className="w-40 accent-brand-500" />
+        <span className="w-10 font-black text-brand-500">/{cidr}</span>
+      </div>
+      <div className="mt-3 flex flex-wrap justify-center gap-[2px] font-mono text-[11px] font-black">
+        {bits.split('').map((b, j) => (
+          <motion.span key={j} animate={{ backgroundColor: j < cidr ? '#3b6cf6' : '#10b981' }} className={`w-4 rounded text-center text-white ${j % 8 === 7 ? 'mr-1.5' : ''}`}>
+            {b}
+          </motion.span>
+        ))}
+      </div>
+      <div className="mt-3 grid gap-2 text-center text-sm sm:grid-cols-4">
+        {[
+          ['Masque', fmt(mask)],
+          ['Adresse réseau', fmt(net)],
+          ['Diffusion (broadcast)', fmt(bc)],
+          ['Machines possibles', hosts.toLocaleString('fr-FR')],
+        ].map(([k, v]) => (
+          <div key={k} className="rounded-2xl bg-white p-2 shadow-sm dark:bg-ink-800">
+            <div className="text-[11px] font-bold text-ink-500">{k}</div>
+            <div className="font-mono font-black">{v}</div>
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/* ---------------- Résolution DNS ---------------- */
+const DNS_ETAPES = [
+  { de: 0, vers: 1, txt: 'Le PC demande « codemori.fr ? » au résolveur (box ou 1.1.1.1).' },
+  { de: 1, vers: 2, txt: 'Le résolveur ne sait pas : il demande à un serveur racine « . ».' },
+  { de: 2, vers: 1, txt: 'La racine répond : « demande aux serveurs du .fr ».' },
+  { de: 1, vers: 3, txt: 'Le résolveur interroge le serveur du domaine .fr.' },
+  { de: 3, vers: 1, txt: '« .fr » répond : « le serveur faisant autorité est ns1.hebergeur.net ».' },
+  { de: 1, vers: 4, txt: 'Le résolveur interroge le serveur faisant autorité.' },
+  { de: 4, vers: 1, txt: 'Réponse : codemori.fr A 82.67.147.236 (TTL 3600 s).' },
+  { de: 1, vers: 0, txt: 'Le résolveur renvoie l’adresse au PC et la garde en cache.' },
+];
+const DNS_NOEUDS = [
+  { n: 'Ton PC', i: '💻', x: 8 },
+  { n: 'Résolveur', i: '🧭', x: 30 },
+  { n: 'Racine .', i: '🌍', x: 52 },
+  { n: 'Serveur .fr', i: '🇫🇷', x: 72 },
+  { n: 'Autorité', i: '📜', x: 92 },
+];
+function Dns() {
+  const [run, setRun] = useState(true);
+  const t = useTick(1600, run);
+  const e = DNS_ETAPES[t % DNS_ETAPES.length];
+  const a = DNS_NOEUDS[e.de];
+  const b = DNS_NOEUDS[e.vers];
+  return (
+    <Frame title="La résolution DNS" running={run} onToggle={() => setRun((r) => !r)} caption={<><b>Étape {(t % DNS_ETAPES.length) + 1}/8</b> — {e.txt}</>}>
+      <div className="relative h-32">
+        {DNS_NOEUDS.map((nd, j) => (
+          <div key={nd.n} className="absolute top-2 flex -translate-x-1/2 flex-col items-center" style={{ left: `${nd.x}%` }}>
+            <motion.div animate={{ scale: j === e.de || j === e.vers ? 1.15 : 1 }} className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-2xl shadow dark:bg-ink-800">
+              {nd.i}
+            </motion.div>
+            <span className="mt-1 whitespace-nowrap text-[11px] font-black">{nd.n}</span>
+          </div>
+        ))}
+        <motion.div
+          key={t}
+          initial={{ left: `${a.x}%`, opacity: 0 }}
+          animate={{ left: `${b.x}%`, opacity: [0, 1, 1, 0.9] }}
+          transition={{ duration: 1.2, ease: 'easeInOut' }}
+          className="absolute top-[88px] -translate-x-1/2 rounded-lg bg-amber-400 px-2 py-0.5 text-[10px] font-black text-ink-900"
+        >
+          {e.vers === 1 && e.de !== 0 ? 'réponse' : e.vers === 0 ? '82.67.147.236' : 'question'}
+        </motion.div>
+      </div>
+    </Frame>
+  );
+}
+
+/* ---------------- DHCP (DORA) ---------------- */
+const DORA = [
+  { m: 'DISCOVER', d: 'Le PC arrive sur le réseau sans adresse : il crie à tout le monde (broadcast) « y a-t-il un serveur DHCP ? ».', sens: 1 },
+  { m: 'OFFER', d: 'Le serveur DHCP propose une adresse libre : 192.168.1.42, masque /24, passerelle 192.168.1.1, DNS 192.168.1.1.', sens: -1 },
+  { m: 'REQUEST', d: 'Le PC accepte officiellement cette offre.', sens: 1 },
+  { m: 'ACK', d: 'Le serveur confirme et réserve l’adresse pour une durée donnée (le bail).', sens: -1 },
+];
+function Dhcp() {
+  const [run, setRun] = useState(true);
+  const t = useTick(1800, run);
+  const s = DORA[t % 4];
+  return (
+    <Frame title="DHCP : obtenir une adresse automatiquement" running={run} onToggle={() => setRun((r) => !r)} caption={<><b>{s.m}</b> — {s.d}</>}>
+      <div className="flex items-center justify-between px-4">
+        <div className="flex flex-col items-center">
+          <div className="text-4xl">💻</div>
+          <div className="text-xs font-black">{t % 4 === 3 ? '192.168.1.42' : 'pas d’adresse'}</div>
+        </div>
+        <div className="relative mx-4 h-10 flex-1">
+          <div className="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded bg-ink-200 dark:bg-ink-700" />
+          <motion.div key={t} initial={{ left: s.sens > 0 ? '0%' : '85%' }} animate={{ left: s.sens > 0 ? '85%' : '0%' }} transition={{ duration: 1.3, ease: 'easeInOut' }} className="absolute top-0 rounded-lg bg-brand-500 px-2 py-2 text-[11px] font-black text-white">
+            {s.m}
+          </motion.div>
+        </div>
+        <div className="flex flex-col items-center">
+          <div className="text-4xl">🗄️</div>
+          <div className="text-xs font-black">serveur DHCP</div>
+        </div>
+      </div>
+      <div className="mt-3 flex justify-center gap-1">
+        {DORA.map((d, j) => (
+          <span key={d.m} className={`rounded-lg px-2 py-0.5 text-[11px] font-black ${j === t % 4 ? 'bg-brand-500 text-white' : 'bg-ink-100 text-ink-500 dark:bg-ink-800'}`}>{d.m[0]}</span>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
 const SCENES: Record<string, () => JSX.Element> = {
   binary: Binary,
   gates: Gates,
@@ -519,6 +705,10 @@ const SCENES: Record<string, () => JSX.Element> = {
   'gpu-pipeline': GpuPipeline,
   transforms: Transforms,
   'vulkan-frame': VulkanFrame,
+  osi: Osi,
+  subnet: Subnet,
+  dns: Dns,
+  dhcp: Dhcp,
 };
 export const ANIMATIONS = Object.keys(SCENES);
 

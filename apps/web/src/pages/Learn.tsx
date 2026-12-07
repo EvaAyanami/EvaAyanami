@@ -5,6 +5,7 @@ import { useApi } from '../lib/hooks';
 import { CATEGORY_LABEL, langMeta, LEVEL_NAMES, levelName } from '../lib/api';
 import { PageTitle, ProgressBar, Loading, ErrorBox, MascotSays } from '../components/ui';
 import { t } from '../lib/i18n';
+import { AdCard } from '../lib/plan';
 
 interface Lang {
   id: string;
@@ -74,7 +75,7 @@ export default function Learn() {
       <MascotSays mood="explain" className="mb-6">
         {t("Choisis un parcours ! Chaque chapitre contient un cours, des exercices interactifs, un mini-projet et un examen de validation.")}
       </MascotSays>
-      {(['code', 'web', 'graphics', 'hardware'] as const).map((cat) => {
+      {(['code', 'web', 'graphics', 'hardware', 'network'] as const).map((cat) => {
         const list = data.filter((l) => (l.category ?? 'code') === cat);
         if (!list.length) return null;
         return (
@@ -121,6 +122,7 @@ export default function Learn() {
           </section>
         );
       })}
+      <AdCard placement="apprendre" />
     </div>
   );
 }

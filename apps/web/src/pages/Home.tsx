@@ -9,6 +9,7 @@ import { Podium, type BestCoderData } from './BestCoder';
 import { PageTitle, ProgressBar, Ring, Loading, ErrorBox, Bars, LangBadge } from '../components/ui';
 import type { Mood } from '../components/Mascot';
 import { t } from '../lib/i18n';
+import { AdCard } from '../lib/plan';
 
 interface Dashboard {
   user: { displayName: string; dailyGoalXp: number; xp: number };
@@ -304,6 +305,7 @@ export default function Home() {
           </div>
         </div>
       </div>
+      <AdCard placement="accueil" />
     </div>
   );
 }

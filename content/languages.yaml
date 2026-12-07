@@ -87,3 +87,14 @@
   category: hardware
   runtime: none
   icon: 🔌
+- id: reseau
+  name: Réseau
+  tagline: Du câble à Internet, et les serveurs qui le font tourner.
+  description: Les bases des réseaux (modèles OSI et TCP/IP, adresses IP, sous-réseaux, DNS, DHCP), la ligne de commande Windows (MS-DOS, invite de commandes, PowerShell), puis l’administration de serveurs Linux et Windows Server. Avec des schémas animés et des commandes réelles.
+  color: '#0ea5e9'
+  version: Réseaux et systèmes
+  fileName: notes.txt
+  order: 10
+  category: network
+  runtime: none
+  icon: 📡

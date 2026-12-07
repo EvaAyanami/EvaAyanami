@@ -1,0 +1,256 @@
+language: reseau
+level: 4
+chapters:
+  # ------------------------------------------------------------------
+  - slug: res-linux-serveur
+    title: Administrer un serveur Linux
+    summary: Le terminal, SSH, utilisateurs et permissions, paquets, services systemd, journaux, Nginx et pare-feu.
+    minutes: 40
+    concepts: [linux, ssh, systemd, permissions, nginx]
+    sections:
+      - title: Le terminal et SSH
+        body: |
+          Un serveur Linux (Debian, Ubuntu Server, Rocky…) s’administre presque toujours **à distance, en ligne de commande**, avec **SSH** :
+
+          ```bash
+          ssh kiri@192.168.1.60          # se connecter
+          ssh-keygen -t ed25519           # créer une paire de clés (sur ton PC)
+          ssh-copy-id kiri@192.168.1.60   # installer ta clé publique sur le serveur
+          ```
+
+          Les commandes de base :
+
+          ```bash
+          pwd                 # où suis-je ?
+          ls -la              # lister, avec les fichiers cachés et les droits
+          cd /var/log         # changer de dossier
+          cat fichier         # afficher un fichier
+          nano fichier        # le modifier
+          cp, mv, rm, mkdir   # copier, déplacer, supprimer, créer
+          sudo commande       # exécuter en administrateur (root)
+          ```
+      - title: Utilisateurs et permissions
+        body: |
+          `ls -l` affiche par exemple `-rwxr-x--- kiri devs script.sh` :
+
+          | Bloc | Pour qui | Droits |
+          |---|---|---|
+          | `rwx` | le propriétaire (kiri) | lire, écrire, exécuter |
+          | `r-x` | le groupe (devs) | lire, exécuter |
+          | `---` | les autres | rien |
+
+          En octal : r = 4, w = 2, x = 1. Donc `rwxr-x---` = **750**.
+
+          ```bash
+          sudo adduser ada             # créer un utilisateur
+          sudo usermod -aG sudo ada    # lui donner les droits admin
+          chmod 640 config.yml         # rw- r-- ---
+          chown ada:devs config.yml    # changer propriétaire et groupe
+          ```
+      - title: Paquets, services et journaux
+        body: |
+          ```bash
+          sudo apt update && sudo apt upgrade   # mettre à jour le système (Debian/Ubuntu)
+          sudo apt install nginx                # installer un logiciel
+
+          sudo systemctl status nginx    # état du service
+          sudo systemctl restart nginx   # le redémarrer
+          sudo systemctl enable nginx    # le lancer au démarrage
+
+          journalctl -u nginx -f         # suivre ses journaux en direct
+          df -h ; free -h ; top          # disque, mémoire, processus
+          ip a ; ss -tulpn               # adresses IP, ports en écoute
+          ```
+
+          Le pare-feu **UFW** se configure simplement :
+
+          ```bash
+          sudo ufw allow OpenSSH
+          sudo ufw allow 'Nginx Full'    # ports 80 et 443
+          sudo ufw enable
+          ```
+
+          **Sécuriser SSH** : connexion par clé uniquement (`PasswordAuthentication no`), pas de connexion directe en root (`PermitRootLogin no`), et **fail2ban** pour bannir les IP qui insistent.
+    exercises:
+      - id: res-lx-q1
+        type: mcq
+        prompt: Quelle commande permet d’administrer un serveur Linux à distance de façon chiffrée ?
+        choices: [ssh, telnet, ftp, ping]
+        answer: 0
+      - id: res-lx-p1
+        type: predict
+        prompt: 'Quelle est la valeur octale des droits `rwxr-xr--` ?'
+        code: "rwx r-x r-- = ?"
+        output: "754"
+      - id: res-lx-q2
+        type: mcq
+        prompt: Comment redémarrer le service nginx ?
+        choices: [sudo systemctl restart nginx, sudo nginx reboot, sudo apt restart nginx, sudo reboot nginx]
+        answer: 0
+      - id: res-lx-q3
+        type: mcq
+        prompt: Quelle commande affiche les journaux d’un service ?
+        choices: [journalctl -u nom-du-service, logs service, cat /var/service, dmesg -s]
+        answer: 0
+      - id: res-lx-fill
+        type: fill
+        prompt: Complète pour installer puis activer Nginx au démarrage.
+        code: |
+          sudo apt {{?}} nginx
+          sudo systemctl {{?}} nginx
+        blanks: [[install], [enable]]
+      - id: res-lx-q4
+        type: mcq
+        prompt: Quelle configuration SSH est la plus sûre ?
+        choices: [Connexion par clé uniquement et root interdit, Mot de passe court pour aller vite, Connexion root avec mot de passe, Port 22 ouvert à tous sans fail2ban]
+        answer: 0
+    project:
+      id: res-lx-projet
+      type: order
+      title: Mettre en ligne un site sur un serveur Linux neuf
+      difficulty: 3
+      prompt: Remets dans l’ordre les étapes pour publier un site sur un serveur Ubuntu tout juste installé.
+      lines:
+        - Se connecter en SSH et mettre à jour le système (apt update && apt upgrade)
+        - Créer un utilisateur administrateur et installer sa clé SSH
+        - Interdire la connexion root et par mot de passe dans sshd_config
+        - Activer le pare-feu UFW en autorisant OpenSSH, 80 et 443
+        - Installer Nginx et copier les fichiers du site dans /var/www
+        - Obtenir un certificat HTTPS avec certbot
+      explanation: On sécurise l’accès avant tout, puis on ouvre uniquement les ports nécessaires, on installe le service et on termine par le HTTPS.
+    exam:
+      pass: 70
+      questions:
+        - id: res-lx-ex1
+          type: mcq
+          prompt: Que fait `sudo` ?
+          choices: [Exécute une commande avec les droits administrateur, Supprime un utilisateur, Met à jour le système, Ouvre un éditeur]
+          answer: 0
+        - id: res-lx-ex2
+          type: predict
+          prompt: 'Quels droits donne `chmod 600` au propriétaire ? (écris le bloc rwx)'
+          code: "6 = 4 + 2 → ?"
+          output: "rw-"
+        - id: res-lx-ex3
+          type: mcq
+          prompt: Quelle commande liste les ports en écoute ?
+          choices: [ss -tulpn, ls -la, df -h, chmod]
+          answer: 0
+        - id: res-lx-ex4
+          type: mcq
+          prompt: À quoi sert fail2ban ?
+          choices: [Bannir les adresses IP qui multiplient les échecs de connexion, Sauvegarder le disque, Mettre à jour le noyau, Gérer le DNS]
+          answer: 0
+
+  # ------------------------------------------------------------------
+  - slug: res-windows-server
+    title: Windows Server et Active Directory
+    summary: Rôles et fonctionnalités, domaine Active Directory, utilisateurs, stratégies de groupe, DNS, DHCP et PowerShell.
+    minutes: 40
+    concepts: [windows-server, active-directory, gpo, powershell]
+    sections:
+      - title: Rôles et fonctionnalités
+        body: |
+          **Windows Server** est la version serveur de Windows, très utilisée en entreprise. On l’administre avec le **Gestionnaire de serveur**, **Windows Admin Center** ou **PowerShell**.
+
+          On y installe des **rôles** :
+
+          | Rôle | Fonction |
+          |---|---|
+          | **AD DS** | annuaire Active Directory : comptes, ordinateurs, groupes |
+          | **DNS** | résolution de noms du domaine |
+          | **DHCP** | distribution des adresses |
+          | **Serveur de fichiers** | partages réseau (SMB) |
+          | **IIS** | serveur web |
+          | **Hyper-V** | machines virtuelles |
+      - title: Active Directory et le domaine
+        body: |
+          **Active Directory** centralise l’identité de toute l’entreprise : on se connecte à **n’importe quel PC** du domaine avec **le même compte**.
+
+          - Le **contrôleur de domaine** (DC) héberge l’annuaire ; on en a au moins deux pour la tolérance de panne.
+          - Le **domaine** porte un nom DNS, par exemple `entreprise.local`.
+          - Les objets sont rangés dans des **unités d’organisation** (UO) : `Compta`, `Informatique`…
+          - Les **groupes** donnent des droits : on met les utilisateurs dans des groupes, et on donne les droits aux groupes, jamais directement aux personnes.
+          - Les **stratégies de groupe** (GPO) appliquent automatiquement des réglages : fond d’écran, lecteurs réseau, mots de passe, mises à jour, interdiction des clés USB…
+      - title: PowerShell
+        body: |
+          PowerShell manipule des **objets** (pas seulement du texte) avec des commandes `Verbe-Nom` :
+
+          ```powershell
+          Get-NetIPAddress                                   # adresses IP
+          Test-NetConnection codemori.fr -Port 443           # tester un port
+          Get-Service | Where-Object Status -eq 'Running'    # services démarrés
+          Install-WindowsFeature DHCP -IncludeManagementTools
+
+          New-ADUser -Name "Ada Lovelace" -SamAccountName ada -Path "OU=Informatique,DC=entreprise,DC=local" -Enabled $true -AccountPassword (Read-Host -AsSecureString)
+          Add-ADGroupMember -Identity "Developpeurs" -Members ada
+          Get-ADUser -Filter * -SearchBase "OU=Informatique,DC=entreprise,DC=local"
+          ```
+
+          Le pipeline `|` passe des objets d’une commande à l’autre : idéal pour automatiser l’administration de centaines de comptes.
+    exercises:
+      - id: res-ws-q1
+        type: mcq
+        prompt: Quel rôle Windows Server gère les comptes et les ordinateurs d’une entreprise ?
+        choices: [AD DS (Active Directory), IIS, Hyper-V, WSUS]
+        answer: 0
+      - id: res-ws-q2
+        type: mcq
+        prompt: À quoi servent les stratégies de groupe (GPO) ?
+        choices: [Appliquer automatiquement des réglages aux utilisateurs et ordinateurs, Créer des sites web, Sauvegarder les disques, Distribuer les adresses IP]
+        answer: 0
+      - id: res-ws-q3
+        type: mcq
+        prompt: Bonne pratique pour donner accès à un dossier partagé ?
+        choices: [Donner les droits à un groupe et y mettre les utilisateurs, Donner les droits à chaque personne individuellement, Donner les droits à Tout le monde, Partager le mot de passe administrateur]
+        answer: 0
+      - id: res-ws-fill
+        type: fill
+        prompt: Complète les commandes PowerShell.
+        code: |
+          {{?}}-ADUser -Name "Ada" -SamAccountName ada
+          {{?}}-ADGroupMember -Identity "Developpeurs" -Members ada
+          {{?}}-Service
+        blanks: [[New], [Add], [Get]]
+      - id: res-ws-q4
+        type: mcq
+        prompt: Pourquoi installer au moins deux contrôleurs de domaine ?
+        choices: [Pour que l’annuaire reste disponible si l’un tombe en panne, Pour doubler l’espace disque, Parce que Windows l’impose, Pour accélérer Internet]
+        answer: 0
+    project:
+      id: res-ws-projet
+      type: order
+      title: Créer le domaine d’une PME
+      difficulty: 3
+      prompt: Remets dans l’ordre la mise en place d’un domaine Active Directory pour une petite entreprise.
+      lines:
+        - Donner une adresse IP fixe au serveur
+        - Installer le rôle AD DS
+        - Promouvoir le serveur en contrôleur de domaine (entreprise.local)
+        - Créer les unités d’organisation et les groupes
+        - Créer les comptes utilisateurs et les ajouter aux groupes
+        - Joindre les PC au domaine et appliquer les stratégies de groupe
+      explanation: Un contrôleur de domaine doit avoir une adresse fixe ; on structure l’annuaire (UO, groupes) avant d’y ranger utilisateurs et ordinateurs.
+    exam:
+      pass: 70
+      questions:
+        - id: res-ws-ex1
+          type: mcq
+          prompt: Quel protocole utilise Windows pour les partages de fichiers ?
+          choices: [SMB, FTP, SMTP, SSH]
+          answer: 0
+        - id: res-ws-ex2
+          type: mcq
+          prompt: Comment s’écrivent les commandes PowerShell ?
+          choices: [Verbe-Nom (ex. Get-Service), nom_verbe, /commande, NOM.VERBE]
+          answer: 0
+        - id: res-ws-ex3
+          type: mcq
+          prompt: Quel rôle sert à héberger des machines virtuelles ?
+          choices: [Hyper-V, DNS, AD DS, DHCP]
+          answer: 0
+        - id: res-ws-ex4
+          type: mcq
+          prompt: Avec Active Directory, un salarié…
+          choices: [Se connecte à n’importe quel PC du domaine avec le même compte, A un compte différent sur chaque PC, Ne peut utiliser qu’un seul PC, N’a pas besoin de mot de passe]
+          answer: 0

@@ -10,6 +10,7 @@ import { Loading, ErrorBox, MascotSays, ProgressBar, Modal } from '../components
 import Markdown from '../components/Markdown';
 import Exercise, { type PublicExercise, type GradeResult } from '../components/Exercise';
 import { t } from '../lib/i18n';
+import { AdCard } from '../lib/plan';
 
 interface ChapterData {
   chapter: { slug: string; title: string; summary: string; level: number; levelName: string; language: string; concepts: string[]; sections: { title: string; body: string }[]; minutes: number; examPass: number; examCount: number };
@@ -300,6 +301,9 @@ export default function Chapter() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Encart publicitaire (comptes gratuits) : après le cours, jamais au milieu */}
+      <AdCard placement="chapitre" />
 
       {/* Navigation entre chapitres */}
       <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-ink-200 pt-4 dark:border-ink-800">

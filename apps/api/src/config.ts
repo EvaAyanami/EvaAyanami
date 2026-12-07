@@ -42,6 +42,7 @@ export const config = {
     adsenseClient: env('ADSENSE_CLIENT'), // ca-pub-XXXXXXXXXXXXXXXX
     adsenseSlotReward: env('ADSENSE_SLOT_REWARD'), // bloc affiché pendant la pub récompensée
     adsenseSlotBanner: env('ADSENSE_SLOT_BANNER'), // bannière discrète pour les comptes gratuits
+    adsenseSlotCard: env('ADSENSE_SLOT_CARD'), // encarts intégrés au contenu (tableau de bord, listes…)
   },
   /** Envoi d'e-mails (vérification d'adresse, mot de passe oublié). */
   smtp: {

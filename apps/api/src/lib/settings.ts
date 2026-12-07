@@ -27,6 +27,8 @@ export const DEFAULT_SETTINGS = {
   adRewardEnergy: 1,
   adRewardRuns: 10,
   bannerAds: true,
+  /** Encarts publicitaires dans les pages de navigation (jamais pendant un exercice ou un examen). */
+  cardAds: true,
   /** Essai Premium offert à l'inscription (0 = aucun). */
   trialDays: 7,
   /** Bonus d'XP du « meilleur codeur de la semaine ». */

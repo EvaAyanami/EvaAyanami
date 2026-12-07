@@ -172,6 +172,24 @@ export default async function billingRoutes(app: FastifyInstance) {
     return { ticket: view.id, durationSec: duration, kind: 'house', ad: { title: b.title, body: b.body, imageUrl: null, linkUrl: b.linkUrl, linkLabel: b.linkLabel } };
   });
 
+  /* ---------- Encarts (annonces maison) pour les comptes gratuits ---------- */
+  app.get('/ads/card', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (req) => {
+    const user = requireUser(req);
+    const s = await getSettings();
+    if (unlimited(user, s) || !s.cardAds) return { ad: null };
+    const ads = await prisma.ad.findMany({ where: { enabled: true } });
+    if (!ads.length) return { ad: null };
+    const ad = pickWeighted(ads);
+    await prisma.ad.update({ where: { id: ad.id }, data: { views: { increment: 1 } } });
+    return { ad: { id: ad.id, title: ad.title, body: ad.body, imageUrl: ad.imageUrl, linkUrl: ad.linkUrl, linkLabel: ad.linkLabel } };
+  });
+
+  app.post<{ Params: { id: string } }>('/ads/card/:id/click', async (req) => {
+    requireUser(req);
+    await prisma.ad.updateMany({ where: { id: req.params.id }, data: { clicks: { increment: 1 } } });
+    return { ok: true };
+  });
+
   app.post<{ Params: { id: string } }>('/ads/:id/claim', async (req) => {
     const user = requireUser(req);
     const s = await getSettings();

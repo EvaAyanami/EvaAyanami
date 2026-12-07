@@ -30,7 +30,7 @@ export async function api<T = any>(path: string, opts: { method?: string; body?:
   return data as T;
 }
 
-export interface LangMeta { name: string; color: string; gradient: string; icon: string; file: string; monaco: string; runtime: 'runner' | 'web' | 'none'; category: 'code' | 'web' | 'graphics' | 'hardware' }
+export interface LangMeta { name: string; color: string; gradient: string; icon: string; file: string; monaco: string; runtime: 'runner' | 'web' | 'none'; category: 'code' | 'web' | 'graphics' | 'hardware' | 'network' }
 
 export const LANG_META: Record<string, LangMeta> = {
   rust: { name: 'Rust', color: '#f46623', gradient: 'from-orange-400 to-rose-500', icon: '🦀', file: 'main.rs', monaco: 'rust', runtime: 'runner', category: 'code' },
@@ -41,6 +41,7 @@ export const LANG_META: Record<string, LangMeta> = {
   php: { name: 'PHP', color: '#777bb4', gradient: 'from-indigo-400 to-violet-600', icon: '🐘', file: 'main.php', monaco: 'php', runtime: 'runner', category: 'code' },
   opengl: { name: 'OpenGL', color: '#5586a4', gradient: 'from-slate-500 to-cyan-500', icon: '🔺', file: 'shader.glsl', monaco: 'cpp', runtime: 'none', category: 'graphics' },
   vulkan: { name: 'Vulkan', color: '#a41e22', gradient: 'from-red-700 to-rose-500', icon: '🌋', file: 'notes.txt', monaco: 'cpp', runtime: 'none', category: 'graphics' },
+  reseau: { name: 'Réseau', color: '#0ea5e9', gradient: 'from-sky-500 to-indigo-600', icon: '📡', file: 'notes.txt', monaco: 'shell', runtime: 'none', category: 'network' },
   hardware: { name: 'Hardware', color: '#10b981', gradient: 'from-emerald-500 to-teal-600', icon: '🔌', file: 'notes.txt', monaco: 'plaintext', runtime: 'none', category: 'hardware' },
 };
 
@@ -52,6 +53,7 @@ export const CATEGORY_LABEL: Record<string, { title: string; subtitle: string }>
   web: { title: 'Web', subtitle: 'HTML et CSS avec aperçu en direct.' },
   graphics: { title: 'Graphismes 3D', subtitle: 'Les notions d’OpenGL et de Vulkan, à part, avec des schémas animés.' },
   hardware: { title: 'Hardware', subtitle: 'Comprendre la machine : du transistor au processeur.' },
+  network: { title: 'Réseau et systèmes', subtitle: 'Du câble à Internet : IP, DNS, ligne de commande, serveurs Linux et Windows.' },
 };
 
 export const LEVEL_NAMES = ['', 'Débutant absolu', 'Fondamentaux', 'Intermédiaire', 'Avancé', 'Expertise et projets'];

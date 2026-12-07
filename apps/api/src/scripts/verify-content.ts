@@ -100,14 +100,15 @@ for (const pl of bundle.placement) {
 for (const p of bundle.projects) {
   for (const s of p.steps) {
     for (const lang of p.languages) {
-      if (langFilter && lang !== langFilter) continue;
-      if (textFilter && !s.id.includes(textFilter)) continue;
+      if (langFilter && lang !== langFilter && p.track !== langFilter) continue;
+      if (textFilter && !s.id.includes(textFilter) && !p.slug.includes(textFilter)) continue;
       const sol = s.solutions[lang];
       if (!sol) {
         jobs.push({ id: `${s.id}[${lang}]`, run: async () => 'solution manquante' });
         continue;
       }
-      jobs.push({ id: `${s.id}[${lang}]`, run: () => passes(lang, sol, s.tests) });
+      if (lang === 'web') webJob(`${s.id}[web]`, sol, s.checks, s.starters.web, { require: s.require, forbid: [] });
+      else jobs.push({ id: `${s.id}[${lang}]`, run: () => passes(lang, sol, s.tests) });
     }
   }
 }

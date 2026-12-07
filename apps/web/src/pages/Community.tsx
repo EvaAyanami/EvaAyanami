@@ -11,6 +11,7 @@ import { PageTitle, Modal } from '../components/ui';
 import Avatar, { type AvatarData } from '../components/Avatar';
 import { THEME_LABEL } from './QuizPlay';
 import { FlameBadge } from './Friends';
+import { AdCard } from '../lib/plan';
 
 interface DuelRow {
   id: string; theme: string; status: string; solo: boolean; createdAt: string; me: string;
@@ -167,6 +168,7 @@ export default function Community() {
           </div>
         )}
       </Modal>
+      <AdCard placement="communaute" />
     </div>
   );
 }

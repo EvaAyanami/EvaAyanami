@@ -22,6 +22,7 @@ const LABELS: Record<string, string> = {
   adRewardEnergy: 'Énergie gagnée par publicité',
   adRewardRuns: 'Exécutions gagnées par publicité',
   bannerAds: 'Bannière discrète (AdSense) pour les comptes gratuits',
+  cardAds: 'Encarts publicitaires dans les pages (comptes gratuits)',
   aiPremiumOnly: 'Assistante IA réservée à Premium',
   premiumPriceLabel: 'Prix affiché de l’abonnement',
   bestCoderXp: 'Bonus XP du meilleur codeur de la semaine',

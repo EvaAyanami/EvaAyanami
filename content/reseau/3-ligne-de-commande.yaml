@@ -1,0 +1,234 @@
+language: reseau
+level: 3
+chapters:
+  # ------------------------------------------------------------------
+  - slug: res-msdos
+    title: MS-DOS et l’invite de commandes Windows
+    summary: Naviguer dans les dossiers, gérer les fichiers, diagnostiquer le réseau et écrire un script .bat.
+    minutes: 35
+    concepts: [ms-dos, cmd, batch, diagnostic]
+    sections:
+      - title: De MS-DOS à l’invite de commandes
+        body: |
+          **MS-DOS** (1981) était le système de Microsoft avant Windows : tout se faisait en tapant des commandes. Ses commandes vivent toujours dans l’**invite de commandes** de Windows (`cmd.exe`), et **PowerShell** en est le successeur moderne.
+
+          Ouvre-la avec **Win + R**, puis tape `cmd`.
+
+          ```bat
+          C:\Users\Kiri> dir                  :: liste le contenu du dossier
+          C:\Users\Kiri> cd Documents         :: entre dans un dossier
+          C:\Users\Kiri\Documents> cd ..      :: remonte d'un niveau
+          C:\Users\Kiri> mkdir projets        :: crée un dossier
+          C:\Users\Kiri> copy a.txt b.txt     :: copie un fichier
+          C:\Users\Kiri> move b.txt projets   :: déplace
+          C:\Users\Kiri> del a.txt            :: supprime
+          C:\Users\Kiri> type notes.txt       :: affiche un fichier texte
+          C:\Users\Kiri> cls                  :: efface l'écran
+          C:\Users\Kiri> help                 :: liste des commandes
+          ```
+
+          Les chemins Windows utilisent `\` et des lettres de lecteur (`C:`, `D:`). `commande /?` affiche l’aide d’une commande.
+      - title: Diagnostiquer le réseau
+        body: |
+          | Commande | À quoi elle sert |
+          |---|---|
+          | `ipconfig` | voir son adresse IP, son masque, sa passerelle |
+          | `ipconfig /all` | tout le détail (adresse MAC, serveurs DNS, bail DHCP) |
+          | `ipconfig /release` puis `/renew` | rendre puis redemander une adresse au DHCP |
+          | `ipconfig /flushdns` | vider le cache DNS |
+          | `ping 8.8.8.8` | tester si une machine répond, et la latence |
+          | `tracert codemori.fr` | voir chaque routeur traversé |
+          | `nslookup codemori.fr` | interroger le DNS |
+          | `netstat -an` | voir les connexions et ports ouverts |
+          | `arp -a` | table des correspondances IP ↔ MAC du réseau local |
+
+          **Méthode de dépannage** : `ping 127.0.0.1` (la carte réseau marche ?) → `ping` de la passerelle (le réseau local marche ?) → `ping 8.8.8.8` (Internet marche ?) → `ping google.com` (le DNS marche ?).
+      - title: Les scripts batch (.bat)
+        body: |
+          Un fichier `.bat` enchaîne des commandes :
+
+          ```bat
+          @echo off
+          echo Sauvegarde du dossier projets...
+          set DEST=D:\sauvegardes\%DATE:~6,4%-%DATE:~3,2%-%DATE:~0,2%
+          mkdir "%DEST%"
+          xcopy "C:\Users\Kiri\projets" "%DEST%" /E /I /Y
+          if %ERRORLEVEL%==0 (echo Termine !) else (echo Erreur pendant la copie)
+          pause
+          ```
+
+          - `@echo off` masque l’affichage des commandes ;
+          - `set` crée une variable, utilisée avec `%NOM%` ;
+          - `%ERRORLEVEL%` contient le code de retour de la dernière commande (0 = succès).
+    exercises:
+      - id: res-dos-q1
+        type: mcq
+        prompt: Quelle commande affiche l’adresse IP de ton PC sous Windows ?
+        choices: [ipconfig, ifconfig, dir, ls]
+        answer: 0
+      - id: res-dos-q2
+        type: mcq
+        prompt: Quelle commande liste le contenu d’un dossier dans l’invite de commandes ?
+        choices: [dir, ls, cat, show]
+        answer: 0
+      - id: res-dos-order
+        type: order
+        prompt: Remets la méthode de dépannage dans l’ordre.
+        lines: [ping 127.0.0.1, ping 192.168.1.1 (la passerelle), ping 8.8.8.8, ping google.com]
+      - id: res-dos-q3
+        type: mcq
+        prompt: '`ping 8.8.8.8` répond mais `ping google.com` échoue. Où est le problème ?'
+        choices: [Le DNS, La carte réseau, Le câble, La passerelle]
+        answer: 0
+      - id: res-dos-fill
+        type: fill
+        prompt: Complète le script.
+        code: |
+          @echo {{?}}
+          {{?}} Bonjour depuis un script batch
+          {{?}} MESSAGE=Sauvegarde
+          echo %MESSAGE%
+        blanks: [['off'], [echo], [set]]
+      - id: res-dos-q4
+        type: mcq
+        prompt: Quelle commande affiche tous les routeurs traversés jusqu’à un site ?
+        choices: [tracert, netstat, arp, cls]
+        answer: 0
+    project:
+      id: res-dos-projet
+      type: order
+      title: Script de diagnostic réseau
+      difficulty: 2
+      prompt: Remets dans l’ordre ce script qui enregistre un diagnostic réseau dans un fichier.
+      lines:
+        - '@echo off'
+        - echo Diagnostic du %DATE% > diagnostic.txt
+        - ipconfig /all >> diagnostic.txt
+        - ping -n 4 8.8.8.8 >> diagnostic.txt
+        - nslookup codemori.fr >> diagnostic.txt
+        - echo Diagnostic enregistre dans diagnostic.txt
+      explanation: '`>` crée (ou écrase) le fichier, `>>` ajoute à la fin. On commence donc par `>` puis on ajoute chaque résultat avec `>>`.'
+    exam:
+      pass: 70
+      questions:
+        - id: res-dos-ex1
+          type: mcq
+          prompt: Que fait `ipconfig /flushdns` ?
+          choices: [Vide le cache DNS, Supprime l’adresse IP, Redémarre la box, Efface l’écran]
+          answer: 0
+        - id: res-dos-ex2
+          type: mcq
+          prompt: Quel est le successeur moderne de l’invite de commandes ?
+          choices: [PowerShell, MS-DOS 7, Bash, Le Panneau de configuration]
+          answer: 0
+        - id: res-dos-ex3
+          type: mcq
+          prompt: 'Dans un script .bat, que vaut %ERRORLEVEL% après une commande réussie ?'
+          choices: ['0', '1', '-1', '255']
+          answer: 0
+        - id: res-dos-ex4
+          type: mcq
+          prompt: 'Quelle redirection ajoute à la fin d’un fichier sans l’écraser ?'
+          choices: ['>>', '>', '|', '<']
+          answer: 0
+
+  # ------------------------------------------------------------------
+  - slug: res-transport
+    title: TCP, UDP, ports, NAT et pare-feu
+    summary: Comment une machine propose plusieurs services, et comment on les ouvre ou les protège.
+    minutes: 30
+    concepts: [tcp, udp, ports, nat, pare-feu]
+    sections:
+      - title: TCP et UDP
+        body: |
+          | | TCP | UDP |
+          |---|---|---|
+          | Connexion | établie avant l’échange (*poignée de main* SYN, SYN-ACK, ACK) | aucune |
+          | Fiabilité | renvoie les paquets perdus, remet dans l’ordre | aucune garantie |
+          | Vitesse | plus lent | très rapide |
+          | Usages | web, e-mail, SSH, transferts de fichiers | jeux en ligne, visio, DNS, streaming |
+      - title: Les ports
+        body: |
+          Une machine propose plusieurs services sur la même adresse IP grâce aux **ports** (0 à 65 535). Une connexion est identifiée par `IP:port`, par exemple `192.168.1.52:30480`.
+
+          | Port | Service |
+          |---|---|
+          | 20/21 | FTP |
+          | 22 | SSH |
+          | 25, 587 | SMTP (envoi d’e-mails) |
+          | 53 | DNS |
+          | 80 | HTTP |
+          | 443 | HTTPS |
+          | 3389 | Bureau à distance Windows (RDP) |
+          | 3306 / 5432 | MySQL / PostgreSQL |
+      - title: NAT, redirection de ports et pare-feu
+        body: |
+          Ta box a **une seule adresse publique** pour toute la maison. Grâce au **NAT**, elle note quelle machine a ouvert chaque connexion et lui renvoie les réponses.
+
+          Pour rendre un service de ton NAS accessible depuis Internet, on crée une **redirection de port** : « tout ce qui arrive sur le port 8930 de la box → 192.168.1.52:30480 ».
+
+          Le **pare-feu** filtre le trafic selon des règles : adresse, port, protocole, sens. Bonne pratique : **tout bloquer par défaut** et n’ouvrir que le strict nécessaire. N’expose jamais directement le bureau à distance (3389) ou une base de données sur Internet : préfère un **VPN**.
+    exercises:
+      - id: res-tr-q1
+        type: mcq
+        prompt: Quel protocole garantit que toutes les données arrivent, dans l’ordre ?
+        choices: [TCP, UDP, IP, ARP]
+        answer: 0
+      - id: res-tr-q2
+        type: mcq
+        prompt: Sur quel port écoute HTTPS par défaut ?
+        choices: ['443', '80', '22', '3389']
+        answer: 0
+      - id: res-tr-order
+        type: order
+        prompt: Remets dans l’ordre la poignée de main TCP.
+        lines: [SYN, SYN-ACK, ACK]
+      - id: res-tr-fill
+        type: fill
+        prompt: Complète les ports par défaut.
+        code: |
+          SSH : {{?}}
+          HTTP : {{?}}
+          DNS : {{?}}
+        blanks: [['22'], ['80'], ['53']]
+      - id: res-tr-q3
+        type: mcq
+        prompt: Que fait une redirection de port sur la box ?
+        choices: [Elle envoie le trafic arrivant sur un port public vers une machine du réseau local, Elle bloque tous les ports, Elle change l’adresse MAC, Elle accélère le Wi-Fi]
+        answer: 0
+    project:
+      id: res-tr-projet
+      type: mcq
+      title: Ouvrir Codemori sur Internet
+      difficulty: 3
+      prompt: Tu veux que tes amis accèdent à Codemori (port 30480 de ton NAS 192.168.1.52) depuis Internet, en limitant les risques. Quelle configuration choisir ?
+      choices:
+        - Un reverse proxy HTTPS qui reçoit le port 443 de la box et transmet vers 192.168.1.52:30480, le reste du NAS restant fermé
+        - Mettre le NAS en DMZ, avec tous les ports ouverts
+        - Ouvrir aussi les ports 22 et 3389 pour administrer le NAS à distance
+        - Désactiver le pare-feu de la box
+      answer: 0
+      explanation: On n’expose que le service nécessaire, en HTTPS. L’administration à distance passe par un VPN (WireGuard, Tailscale), jamais par des ports ouverts.
+    exam:
+      pass: 70
+      questions:
+        - id: res-tr-ex1
+          type: mcq
+          prompt: Pourquoi les jeux en ligne utilisent-ils souvent UDP ?
+          choices: ['Une donnée en retard ne sert plus à rien, mieux vaut la rapidité', UDP est plus sûr, TCP est interdit dans les jeux, UDP chiffre les données]
+          answer: 0
+        - id: res-tr-ex2
+          type: mcq
+          prompt: Combien de ports existe-t-il par protocole (TCP ou UDP) ?
+          choices: ['65 536', '1 024', '255', '1 000 000']
+          answer: 0
+        - id: res-tr-ex3
+          type: mcq
+          prompt: Bonne pratique de pare-feu ?
+          choices: [Tout bloquer par défaut et n’ouvrir que le nécessaire, Tout ouvrir et bloquer les attaques connues, Désactiver le pare-feu sur le réseau local, Ouvrir les ports au hasard]
+          answer: 0
+        - id: res-tr-ex4
+          type: mcq
+          prompt: Quel port faut-il éviter d’exposer sur Internet ?
+          choices: [3389 (bureau à distance), 443 (HTTPS via un reverse proxy), 53 du résolveur de la box vers l’intérieur, Aucun]
+          answer: 0
