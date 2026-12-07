@@ -22,6 +22,8 @@ const LABELS: Record<string, string> = {
   adRewardEnergy: 'Énergie gagnée par publicité',
   adRewardRuns: 'Exécutions gagnées par publicité',
   bannerAds: 'Bannière discrète (AdSense) pour les comptes gratuits',
+  kofiSubscriptionDays: 'Ko-fi : jours de Premium par mois d’abonnement payé',
+  kofiDonationsGivePremium: 'Ko-fi : un don ≥ prix d’un mois donne du Premium au prorata',
   cardAds: 'Encarts publicitaires dans les pages (comptes gratuits)',
   aiPremiumOnly: 'Assistante IA réservée à Premium',
   premiumPriceLabel: 'Prix affiché de l’abonnement',
@@ -125,6 +127,51 @@ function Codes() {
 }
 
 const EMPTY_AD = { title: '', body: '', imageUrl: '', linkUrl: '', linkLabel: '', durationSec: 15, weight: 1, enabled: true };
+const KOFI_STATUS: Record<string, string> = {
+  applied: '✅ Premium ajouté',
+  key: '🔑 clé envoyée',
+  thanks: '💜 merci (sans Premium)',
+  processing: '⏳ en cours',
+};
+
+function KofiPayments() {
+  const { data } = useApi<{ payments: any[]; count: number; totalCents: number }>('/admin/kofi');
+  if (!data) return null;
+  return (
+    <div className="card">
+      <h2 className="section-title mb-1">☕ Paiements Ko-fi</h2>
+      <p className="muted mb-3 text-xs">
+        {data.count} paiement(s) · {euros(data.totalCents)} au total. Sans compte reconnu (ni pseudo#1234 dans le message, ni même e-mail), une clé est générée et envoyée par e-mail : tu peux aussi la transmettre toi-même.
+      </p>
+      {!data.payments.length ? (
+        <p className="muted text-sm">Aucun paiement reçu pour l’instant.</p>
+      ) : (
+        <div className="max-h-96 overflow-auto">
+          <table className="w-full text-sm">
+            <thead className="muted text-left text-xs">
+              <tr><th className="p-2">Date</th><th className="p-2">Type</th><th className="p-2">Montant</th><th className="p-2">Compte / clé</th><th className="p-2">Statut</th></tr>
+            </thead>
+            <tbody>
+              {data.payments.map((p) => (
+                <tr key={p.id} className="border-t border-ink-100 dark:border-ink-800">
+                  <td className="p-2 text-xs">{new Date(p.createdAt).toLocaleString('fr-FR')}</td>
+                  <td className="p-2 text-xs">{p.type === 'Subscription' ? `Abonnement${p.tierName ? ` (${p.tierName})` : ''}` : p.type === 'Shop Order' ? 'Boutique' : p.type === 'Donation' ? 'Don' : p.type}</td>
+                  <td className="p-2 text-xs font-bold">{(p.amountCents / 100).toFixed(2)} {p.currency}{p.days ? ` · ${p.days} j` : ''}</td>
+                  <td className="p-2 text-xs">
+                    {p.user ? `${p.user.username}#${p.user.discriminator}` : p.code ? <code className="font-mono">{p.code}</code> : p.fromName ?? '—'}
+                    {p.email && <div className="muted">{p.email}</div>}
+                  </td>
+                  <td className="p-2 text-xs">{KOFI_STATUS[p.status] ?? p.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Ads() {
   const { toast } = useFeedback();
   const { data, reload } = useApi<any[]>('/admin/ads');
@@ -197,12 +244,17 @@ export default function Monetization() {
         <ul className="space-y-1">
           <li><b>Paiement par carte (Stripe)</b> : {data.stripe.configured ? '✅ boutique + abonnement mensuel' : data.stripe.payments ? '✅ boutique (abonnement mensuel : STRIPE_PRICE_ID absent)' : '❌ non configuré'} {data.stripe.webhook ? '· webhook ✅' : '· webhook ❌'}</li>
           <li className="muted text-xs">URL du webhook à déclarer dans Stripe : <code>{data.stripe.webhookUrl}</code></li>
+          <li><b>Ko-fi</b> : {data.kofi.configured ? '✅ webhook actif : Premium ajouté automatiquement' : data.kofi.links ? '⚠️ page renseignée (KOFI_URL), mais KOFI_VERIFICATION_TOKEN absent : rien n’est ajouté automatiquement' : '❌ non configuré (KOFI_URL, KOFI_VERIFICATION_TOKEN)'}</li>
+          <li className="muted text-xs">URL du webhook à déclarer dans Ko-fi (Settings → More → API → Webhooks) : <code>{data.kofi.webhookUrl}</code></li>
           <li><b>Publicités</b> : {data.adsProvider === 'adsense' ? `Google AdSense (${data.adsense.client ?? 'client manquant'}) · bloc récompensé ${data.adsense.slotReward ? '✅' : '❌'} · bannière ${data.adsense.slotBanner ? '✅' : '❌'}` : 'annonces maison (pas de revenu publicitaire)'}</li>
         </ul>
         <p className="muted mt-2 text-xs">Guide complet : <code>docs/monetisation.md</code> dans le dépôt.</p>
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
-        <Codes />
+        <div className="space-y-4">
+          <Codes />
+          <KofiPayments />
+        </div>
         <div className="space-y-4">
           <Settings />
           <Ads />

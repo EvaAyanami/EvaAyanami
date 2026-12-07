@@ -67,6 +67,7 @@ export async function buildApp() {
   app.addHook('onRequest', async (req) => {
     if (!req.url.startsWith('/api/')) return;
     if (req.url.startsWith('/api/billing/webhook')) return; // appel de Stripe, authentifié par signature
+    if (req.url.startsWith('/api/billing/kofi')) return; // appel de Ko-fi, authentifié par jeton de vérification
     if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.headers['x-codemori'] !== '1') {
       throw new HttpError(403, 'Requête refusée (en-tête de sécurité manquant)');
     }

@@ -92,6 +92,10 @@ export async function planStatus(input: User) {
     streakProtection: hasPremium(user),
     ads: { provider: config.ads.provider, client: config.ads.adsenseClient || null, slotReward: config.ads.adsenseSlotReward || null, slotBanner: free && s.bannerAds ? config.ads.adsenseSlotBanner || null : null, slotCard: free && s.cardAds ? config.ads.adsenseSlotCard || null : null, cards: free && s.cardAds },
     canManageBilling: stripeConfigured() && !!user.stripeCustomerId,
+    /** Ko-fi : liens de paiement et pseudo à indiquer pour que le Premium s'ajoute tout seul. */
+    kofi: config.kofi.url
+      ? { page: config.kofi.url.replace(/\/+$/, ''), tiers: `${config.kofi.url.replace(/\/+$/, '')}/tiers`, shop: `${config.kofi.url.replace(/\/+$/, '')}/shop`, tag: `${user.username}#${user.discriminator}`, auto: !!config.kofi.verificationToken }
+      : null,
   };
 }
 export type PlanStatus = Awaited<ReturnType<typeof planStatus>>;
@@ -154,7 +158,7 @@ export async function requireAi(user: User) {
   throw new LimitError('PREMIUM_ONLY', "L'assistante IA est réservée aux abonnés Premium. Les indices et explications d'erreurs restent gratuits !");
 }
 
-export const SOURCE_LABEL: Record<string, string> = { trial: 'Essai gratuit', stripe: 'Abonnement', code: "Code d'activation", admin: "Offert par l'administration" };
+export const SOURCE_LABEL: Record<string, string> = { trial: 'Essai gratuit', stripe: 'Abonnement', kofi: 'Ko-fi', code: "Code d'activation", admin: "Offert par l'administration" };
 
 /**
  * Fixe la fin du Premium à `until` et inscrit la période ajoutée dans l'historique.

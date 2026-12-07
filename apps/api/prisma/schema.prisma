@@ -75,6 +75,7 @@ model User {
   adViews          AdView[]
   redemptions      PremiumRedemption[]
   premiumPeriods   PremiumPeriod[]
+  kofiPayments     KofiPayment[]
   boughtCodes      PremiumCode[]       @relation("CodeBuyer")
   streakSavedAt    DateTime?
   /// Avatar personnalisé (style de Kiri) : coiffure, couleurs, accessoires…
@@ -618,4 +619,27 @@ model FeedbackVote {
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([feedbackId, userId])
+}
+
+/// Paiement reçu de Ko-fi (webhook) : abonnement, don ou achat dans la boutique Ko-fi.
+model KofiPayment {
+  id            String   @id @default(cuid())
+  /// kofi_transaction_id (ou message_id) : un paiement n'est traité qu'une fois
+  transactionId String   @unique
+  type          String
+  amountCents   Int
+  currency      String
+  email         String?
+  fromName      String?
+  message       String?
+  tierName      String?
+  days          Int      @default(0)
+  /// applied (Premium ajouté au compte), key (clé générée et envoyée), thanks (sans Premium)
+  status        String
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  code          String?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
 }

@@ -89,3 +89,31 @@ export async function sendPasswordReset(user: User) {
     `Pour choisir un nouveau mot de passe, ouvre ce lien (valable 1 h) : ${url}`,
   );
 }
+
+/** Ko-fi : paiement rattaché à un compte → confirmation. */
+export async function sendKofiThanks(to: string, username: string, days: number) {
+  const url = `${base()}/abonnement`;
+  return send(
+    to,
+    `Merci pour ton soutien ! +${days} jours de Premium — ${config.appName}`,
+    layout(`Merci ${username} 💜`, `Ton paiement Ko-fi est bien arrivé : <b>${days} jours de Premium</b> ont été ajoutés à ton compte.`, 'Voir mon Premium', url, 'Tu peux retrouver tout ton historique Premium sur la page Abonnement.'),
+    `Merci ${username} ! Ton paiement Ko-fi a ajouté ${days} jours de Premium à ton compte : ${url}`,
+  );
+}
+
+/** Ko-fi : compte introuvable → la clé à activer est envoyée à l'adresse du paiement. */
+export async function sendKofiKey(to: string, code: string, days: number) {
+  const url = `${base()}/abonnement`;
+  return send(
+    to,
+    `Ta clé ${config.appName} Premium (${days} jours)`,
+    layout(
+      'Merci pour ton soutien sur Ko-fi 💜',
+      `Voici ta clé Premium de <b>${days} jours</b> :<br><br><span style="font-family:Consolas,monospace;font-size:20px;font-weight:800;letter-spacing:1px;background:#eef4ff;padding:8px 12px;border-radius:10px">${esc(code)}</span><br><br>Connecte-toi, puis va dans <b>Premium → Activer une clé</b>. Tu peux aussi l’offrir à quelqu’un.`,
+      'Activer ma clé',
+      url,
+      'Astuce : pour que le Premium s’ajoute tout seul la prochaine fois, utilise sur Ko-fi la même adresse e-mail que ton compte, ou écris ton pseudo#1234 dans le message.',
+    ),
+    `Merci pour ton soutien ! Ta clé Premium (${days} jours) : ${code}\nActive-la sur ${url} (Premium → Activer une clé).`,
+  );
+}

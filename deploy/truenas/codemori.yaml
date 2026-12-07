@@ -126,6 +126,9 @@ services:
       ALLOW_REGISTRATION: "true"
       AI_PROVIDER: none
       # --- Paiements et publicités (facultatif, voir docs/monetisation.md) ---
+      # Ko-fi (abonnements, dons, boutique → Premium automatique) :
+      # KOFI_URL: https://ko-fi.com/ton-pseudo
+      # KOFI_VERIFICATION_TOKEN: jeton-de-verification-ko-fi
       # Boutique de clés par carte / Apple Pay / Google Pay :
       # STRIPE_SECRET_KEY: sk_live_...
       # STRIPE_WEBHOOK_SECRET: whsec_...   # renouvellements d'abonnement (URL publique requise)
