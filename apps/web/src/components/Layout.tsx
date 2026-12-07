@@ -181,16 +181,16 @@ export default function Layout({ children }: { children?: ReactNode }) {
       </aside>
 
       {/* Barre supérieure */}
-      <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-ink-200/70 bg-white/80 px-4 py-2 backdrop-blur dark:border-ink-800 dark:bg-ink-950/80">
+      <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-ink-200/70 bg-white/80 px-2 py-2 backdrop-blur dark:border-ink-800 dark:bg-ink-950/80 sm:gap-2 sm:px-4">
         <button className="btn-ghost btn-sm lg:hidden" onClick={() => setMenu(true)} aria-label={t("Menu")}>
           <Menu size={20} />
         </button>
-        <Logo className="lg:hidden [&_span]:text-xl [&_img]:h-7 [&_img]:w-7" />
+        <Logo className="shrink-0 lg:hidden [&_span]:hidden [&_span]:text-xl sm:[&_span]:inline [&_img]:h-7 [&_img]:w-7" />
         <div className="flex-1" />
-        <div className="flex items-center gap-1 rounded-2xl px-2 py-1 font-extrabold text-orange-500" title={t("Série quotidienne")}>
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-2xl px-1 py-1 font-extrabold text-orange-500 sm:px-2" title={t("Série quotidienne")}>
           <Flame size={20} className={clsx(user?.streak ? 'fill-orange-400' : 'opacity-50')} /> {user?.streak ?? 0}
         </div>
-        <div className="flex items-center gap-1 rounded-2xl px-2 py-1 font-extrabold text-amber-500" title={t("Expérience")}>
+        <div className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-2xl px-1 py-1 font-extrabold text-amber-500 sm:px-2" title={t("Expérience")}>
           ⭐ {user?.xp ?? 0}
         </div>
         <EnergyPill />
