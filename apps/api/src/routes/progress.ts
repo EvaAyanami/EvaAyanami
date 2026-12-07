@@ -233,6 +233,7 @@ export default async function progressRoutes(app: FastifyInstance) {
       level: p.level,
       levelName: LEVEL_NAMES[p.level],
       languages: p.languages,
+      track: p.track,
       steps: p._count.steps,
       progress: p.progress.map((x) => ({ language: x.language, stepsDone: x.stepsDone.length, completed: !!x.completedAt })),
     }));

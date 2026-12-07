@@ -79,7 +79,7 @@ Pour être **payé par Google** :
 
 1. Il faut un **site public avec un nom de domaine** (par exemple `codemori.fr`) accessible en HTTPS, avec du contenu. AdSense refuse les adresses IP et les sites en réseau local.
 2. Inscris-toi sur **adsense.google.com**, ajoute ton domaine et attends la validation (de quelques jours à quelques semaines). Le fichier `https://ton-domaine/ads.txt` exigé par Google est servi automatiquement par Codemori dès que `ADSENSE_CLIENT` est renseigné.
-3. Crée deux blocs d'annonces « display » : un **carré** (affiché pendant la pub récompensée) et un **horizontal** (bannière discrète en bas de page pour les comptes gratuits).
+3. Crée trois blocs d'annonces « display » : un **carré** (affiché pendant la pub récompensée), un **horizontal** (bannière discrète en bas de page) et un bloc **responsive** pour les encarts intégrés aux pages.
 4. Renseigne dans l'app :
 
 ```yaml
@@ -87,9 +87,23 @@ ADS_PROVIDER: adsense
 ADSENSE_CLIENT: ca-pub-1234567890123456
 ADSENSE_SLOT_REWARD: "1111111111"
 ADSENSE_SLOT_BANNER: "2222222222"
+ADSENSE_SLOT_CARD: "3333333333"
 ```
 
 La politique de sécurité (CSP) s'ouvre alors automatiquement aux domaines de Google. Les membres Premium ne voient **aucune** publicité. Pour l'Europe, AdSense t'impose d'afficher un bandeau de consentement (RGPD) : active le message de consentement proposé par Google dans ton compte AdSense (*Confidentialité et messages*).
+
+### Où apparaissent les publicités (comptes gratuits uniquement)
+
+Le dosage est volontairement modéré : assez pour couvrir l'hébergement, sans gâcher l'apprentissage.
+
+| Emplacement | Quand |
+|---|---|
+| Encart « Publicité » | tableau de bord, catalogue *Apprendre*, liste des projets, communauté, FAQ — **un seul par page**, sous le contenu principal |
+| Encart de fin de leçon | sous le cours d'un chapitre, **après** la lecture, jamais au milieu |
+| Bannière discrète | bas des pages de navigation |
+| Publicité récompensée | uniquement si l'apprenant la **choisit** (énergie, exécutions), 6 par jour au maximum |
+
+Jamais de publicité pendant un exercice, un examen, une partie de blind test, dans l'éditeur (IDE), ni de pop-up imposée. Chaque encart porte la mention « Publicité » et peut être masqué jusqu'au lendemain. Sans bloc AdSense configuré, les encarts affichent des annonces maison (Premium, Discord, partenaires). Tout se coupe dans *Monétisation → Réglages* (`cardAds`, `bannerAds`, `adsEnabled`).
 
 ## 5. Anti-bloqueur de publicité
 

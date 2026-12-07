@@ -90,7 +90,7 @@ export async function planStatus(input: User) {
     stripe: stripeConfigured(),
     payments: paymentsConfigured(),
     streakProtection: hasPremium(user),
-    ads: { provider: config.ads.provider, client: config.ads.adsenseClient || null, slotReward: config.ads.adsenseSlotReward || null, slotBanner: free && s.bannerAds ? config.ads.adsenseSlotBanner || null : null },
+    ads: { provider: config.ads.provider, client: config.ads.adsenseClient || null, slotReward: config.ads.adsenseSlotReward || null, slotBanner: free && s.bannerAds ? config.ads.adsenseSlotBanner || null : null, slotCard: free && s.cardAds ? config.ads.adsenseSlotCard || null : null, cards: free && s.cardAds },
     canManageBilling: stripeConfigured() && !!user.stripeCustomerId,
   };
 }

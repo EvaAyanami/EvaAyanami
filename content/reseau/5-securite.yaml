@@ -1,0 +1,103 @@
+language: reseau
+level: 5
+chapters:
+  # ------------------------------------------------------------------
+  - slug: res-securite
+    title: Sécuriser et superviser un réseau
+    summary: VLAN, VPN, HTTPS et certificats, reverse proxy, sauvegardes 3-2-1 et supervision.
+    minutes: 40
+    concepts: [vlan, vpn, tls, sauvegarde, supervision]
+    sections:
+      - title: Segmenter et chiffrer
+        body: |
+          - **VLAN** : découper un même switch en plusieurs réseaux isolés (postes, serveurs, invités, objets connectés). Une caméra piratée ne peut alors pas atteindre le NAS.
+          - **VPN** (WireGuard, OpenVPN, Tailscale) : un tunnel chiffré pour accéder au réseau de la maison ou de l’entreprise depuis l’extérieur, sans ouvrir d’autres ports.
+          - **HTTPS / TLS** : chiffre le trafic web. Un **certificat** prouve l’identité du site ; **Let’s Encrypt** en délivre gratuitement, renouvelés automatiquement.
+          - **Reverse proxy** (Nginx, Caddy, Traefik) : un seul point d’entrée HTTPS qui distribue vers les services internes selon le nom de domaine.
+      - title: Sauvegarder
+        body: |
+          La règle **3-2-1** :
+
+          - **3** copies des données ;
+          - sur **2** supports différents ;
+          - dont **1** hors site (dans le cloud ou chez quelqu’un).
+
+          Ajoute des **instantanés** (ZFS sur TrueNAS) contre les erreurs et les rançongiciels, et **teste la restauration** : une sauvegarde jamais restaurée n’est pas une sauvegarde.
+      - title: Superviser
+        body: |
+          Superviser, c’est être prévenu **avant** que les utilisateurs ne se plaignent :
+
+          | Outil | Rôle |
+          |---|---|
+          | **Uptime Kuma** | vérifie qu’un site répond et alerte |
+          | **Prometheus + Grafana** | métriques (processeur, mémoire, disques) et tableaux de bord |
+          | **Zabbix** | supervision complète d’un parc |
+          | **Journaux centralisés** | rassembler les journaux (syslog, Loki) pour enquêter |
+
+          Les alertes doivent être **peu nombreuses et utiles** : trop d’alertes et plus personne ne les lit.
+    exercises:
+      - id: res-sec-q1
+        type: mcq
+        prompt: À quoi sert un VLAN ?
+        choices: [Isoler des groupes d’appareils sur le même équipement réseau, Accélérer le Wi-Fi, Chiffrer les e-mails, Remplacer le DNS]
+        answer: 0
+      - id: res-sec-q2
+        type: mcq
+        prompt: Quel est le moyen le plus sûr d’administrer ton NAS depuis l’extérieur ?
+        choices: [Un VPN, Ouvrir le port de l’interface d’administration, Le mettre en DMZ, Désactiver le pare-feu]
+        answer: 0
+      - id: res-sec-fill
+        type: fill
+        prompt: Complète la règle de sauvegarde 3-2-1.
+        code: |
+          {{?}} copies des données,
+          sur {{?}} supports différents,
+          dont {{?}} hors site.
+        blanks: [['3'], ['2'], ['1']]
+      - id: res-sec-q3
+        type: mcq
+        prompt: Qui délivre gratuitement des certificats HTTPS ?
+        choices: [Let’s Encrypt, Microsoft Office, Le DNS, Le DHCP]
+        answer: 0
+      - id: res-sec-q4
+        type: mcq
+        prompt: Pourquoi tester la restauration des sauvegardes ?
+        choices: [Pour être sûr qu’elles fonctionnent le jour où on en a besoin, Pour libérer de l’espace, Pour accélérer le réseau, Ce n’est pas utile]
+        answer: 0
+    project:
+      id: res-sec-projet
+      type: order
+      title: Sécuriser le réseau d’une petite entreprise
+      difficulty: 3
+      prompt: Remets dans l’ordre de priorité ce plan de sécurisation.
+      lines:
+        - Inventorier les appareils et les services exposés
+        - Mettre à jour tous les systèmes et changer les mots de passe par défaut
+        - Fermer les ports inutiles et passer l’accès distant par un VPN
+        - Séparer postes, serveurs, invités et objets connectés en VLAN
+        - Mettre en place des sauvegardes 3-2-1 et tester une restauration
+        - Superviser et alerter (disponibilité, disques, connexions suspectes)
+      explanation: On commence par savoir ce qu’on protège, on corrige le plus urgent (mises à jour, mots de passe, exposition), puis on structure (VLAN), on protège les données et on surveille.
+    exam:
+      pass: 70
+      questions:
+        - id: res-sec-ex1
+          type: mcq
+          prompt: Un reverse proxy…
+          choices: [Reçoit les requêtes HTTPS et les transmet aux bons services internes, Remplace le pare-feu, Distribue les adresses IP, Stocke les sauvegardes]
+          answer: 0
+        - id: res-sec-ex2
+          type: mcq
+          prompt: Les instantanés ZFS protègent notamment contre…
+          choices: [Les suppressions accidentelles et les rançongiciels, Les coupures de courant, Les pannes du Wi-Fi, Les attaques DNS]
+          answer: 0
+        - id: res-sec-ex3
+          type: mcq
+          prompt: Quel outil vérifie qu’un site répond et t’alerte sinon ?
+          choices: [Uptime Kuma, Notepad, Excel, ipconfig]
+          answer: 0
+        - id: res-sec-ex4
+          type: mcq
+          prompt: Trop d’alertes de supervision…
+          choices: [Finissent par être ignorées, Rendent le réseau plus sûr, Accélèrent les serveurs, Sont obligatoires]
+          answer: 0

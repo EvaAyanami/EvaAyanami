@@ -113,3 +113,22 @@ T.update({
 "Cours": ("Lesson", "Lektion", "Lección"),
 "Examen": ("Exam", "Prüfung", "Examen"),
 })
+T.update({
+"Des projets progressifs pour mettre en pratique : cahier des charges, étapes, contraintes et tests automatisés.": ("Progressive projects to practise: requirements, steps, constraints and automated tests.", "Aufbauende Projekte zum Üben: Anforderungen, Schritte, Einschränkungen und automatische Tests.", "Proyectos progresivos para practicar: requisitos, pasos, restricciones y pruebas automáticas."),
+"Choisis une piste, puis un projet : la plupart se réalisent dans plusieurs langages. Avance étape par étape !": ("Pick a track, then a project: most can be done in several languages. Go step by step!", "Wähle einen Pfad, dann ein Projekt: Die meisten gehen in mehreren Sprachen. Schritt für Schritt!", "Elige un itinerario y luego un proyecto: la mayoría se pueden hacer en varios lenguajes. ¡Paso a paso!"),
+"Projet de la piste": ("Project for the track", "Projekt des Pfads", "Proyecto del itinerario"),
+"étapes": ("steps", "Schritte", "pasos"),
+"Publicité": ("Advertisement", "Werbung", "Publicidad"),
+"Retirer les pubs": ("Remove ads", "Werbung entfernen", "Quitar anuncios"),
+"Masquer jusqu’à demain": ("Hide until tomorrow", "Bis morgen ausblenden", "Ocultar hasta mañana"),
+"Codemori sans publicité": ("Codemori without ads", "Codemori ohne Werbung", "Codemori sin publicidad"),
+"Premium retire toutes les pubs, débloque l’énergie illimitée et l’IA de Kiri.": ("Premium removes all ads and unlocks unlimited energy and Kiri’s AI.", "Premium entfernt alle Werbung und schaltet unbegrenzte Energie und Kiris KI frei.", "Premium quita todos los anuncios y desbloquea energía ilimitada y la IA de Kiri."),
+"Voir Premium": ("See Premium", "Premium ansehen", "Ver Premium"),
+"Soutiens Codemori": ("Support Codemori", "Unterstütze Codemori", "Apoya a Codemori"),
+"Les publicités et Premium financent l’hébergement et les nouveaux cours. Merci 💜": ("Ads and Premium pay for hosting and new courses. Thank you 💜", "Werbung und Premium finanzieren das Hosting und neue Kurse. Danke 💜", "Los anuncios y Premium financian el alojamiento y los nuevos cursos. Gracias 💜"),
+"Énergie illimitée": ("Unlimited energy", "Unbegrenzte Energie", "Energía ilimitada"),
+"Enchaîne les leçons sans attendre la recharge, avec Premium.": ("Chain lessons without waiting for a recharge, with Premium.", "Lektionen ohne Warten auf das Aufladen – mit Premium.", "Encadena lecciones sin esperar la recarga, con Premium."),
+"Essayer": ("Try it", "Ausprobieren", "Probar"),
+"Réseau et systèmes": ("Networking and systems", "Netzwerke und Systeme", "Redes y sistemas"),
+"Du câble à Internet : IP, DNS, ligne de commande, serveurs Linux et Windows.": ("From cable to Internet: IP, DNS, command line, Linux and Windows servers.", "Vom Kabel bis zum Internet: IP, DNS, Kommandozeile, Linux- und Windows-Server.", "Del cable a Internet: IP, DNS, línea de comandos, servidores Linux y Windows."),
+})

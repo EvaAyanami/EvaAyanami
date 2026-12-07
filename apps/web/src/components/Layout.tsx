@@ -109,6 +109,15 @@ function PremiumCard() {
   );
 }
 
+/**
+ * Bannière basse : seulement sur les pages de navigation sans encart.
+ * Jamais pendant un exercice, un examen, un blind test, dans l'IDE ou un projet en cours.
+ */
+const NO_BANNER = ['/premium', '/boutique', '/abonnement', '/admin', '/exercice/', '/ide', '/projets/', '/blind-test/', '/revisions', '/avatar', '/chapitre/', '/apprendre', '/projets', '/communaute', '/faq'];
+function showBanner(path: string) {
+  return path !== '/' && !NO_BANNER.some((p) => path.startsWith(p));
+}
+
 export default function Layout({ children }: { children?: ReactNode }) {
   const { user, logout } = useAuth();
   const { openAssistant } = useFeedback();
@@ -245,7 +254,7 @@ export default function Layout({ children }: { children?: ReactNode }) {
             {children ?? outlet}
           </motion.div>
         </AnimatePresence>
-        {!loc.pathname.startsWith('/premium') && !loc.pathname.startsWith('/admin') && <FreeBanner />}
+        {showBanner(loc.pathname) && <FreeBanner />}
       </main>
 
       {/* Navigation basse (mobile) */}

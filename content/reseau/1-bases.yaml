@@ -1,0 +1,203 @@
+language: reseau
+level: 1
+chapters:
+  # ------------------------------------------------------------------
+  - slug: res-bases
+    title: Qu’est-ce qu’un réseau ?
+    summary: LAN, WAN, Internet, et le matériel qui relie les machines — câbles, Wi-Fi, switch, routeur et box.
+    minutes: 20
+    concepts: [lan, wan, switch, routeur]
+    sections:
+      - title: Des machines qui se parlent
+        body: |
+          Un **réseau** relie des appareils pour qu’ils échangent des données : ordinateurs, téléphones, imprimantes, NAS, consoles, caméras…
+
+          | Type | Étendue | Exemple |
+          |---|---|---|
+          | **LAN** (réseau local) | une maison, un bureau | ton PC, ta box et ton NAS |
+          | **WAN** (réseau étendu) | des villes, des pays | le réseau d’un opérateur |
+          | **Internet** | le monde entier | un réseau de réseaux, relié par des routeurs |
+
+          Les données voyagent découpées en **paquets**, de machine en machine, jusqu’à leur destination.
+
+          ```anim network
+          ```
+      - title: Le matériel
+        body: |
+          | Appareil | Rôle |
+          |---|---|
+          | **Carte réseau** | relie un appareil au réseau (prise RJ45 ou Wi-Fi) ; elle a une adresse **MAC** unique |
+          | **Câble Ethernet** (RJ45) | liaison filaire rapide et stable (1 à 10 Gbit/s) |
+          | **Point d’accès Wi-Fi** | relie les appareils sans fil |
+          | **Switch** (commutateur) | relie les appareils d’un même réseau local et envoie chaque trame au bon port |
+          | **Routeur** | relie des réseaux différents (ton LAN et Internet) et choisit le chemin des paquets |
+          | **Box** | routeur + switch + Wi-Fi + modem, tout-en-un |
+
+          > 💡 Un switch travaille avec les adresses **MAC** (réseau local), un routeur avec les adresses **IP** (entre réseaux).
+      - title: Débit et latence
+        body: |
+          - Le **débit** est la quantité de données par seconde (Mbit/s, Gbit/s) : la largeur de l’autoroute.
+          - La **latence** (ou *ping*) est le temps d’aller-retour d’un paquet, en millisecondes : la durée du trajet.
+
+          Pour télécharger un gros fichier, c’est le débit qui compte ; pour un jeu en ligne ou un appel vidéo, c’est la latence.
+
+          > ⚠️ 1 octet = 8 bits : une connexion à 1 000 **Mbit/s** télécharge au mieux ≈ 125 **Mo/s**.
+    exercises:
+      - id: res-b-q1
+        type: mcq
+        prompt: Quel appareil relie ton réseau local à Internet ?
+        choices: [Le routeur, Le switch, Le câble RJ45, L’imprimante]
+        answer: 0
+      - id: res-b-q2
+        type: mcq
+        prompt: Un switch envoie les trames en se basant sur…
+        choices: [Les adresses MAC, Les noms de domaine, Les adresses e-mail, Les ports USB]
+        answer: 0
+      - id: res-b-q3
+        type: mcq
+        prompt: Pour un jeu en ligne nerveux, qu’est-ce qui compte le plus ?
+        choices: [Une faible latence, Un énorme débit, Un grand disque dur, Une imprimante rapide]
+        answer: 0
+      - id: res-b-p1
+        type: predict
+        prompt: 'Une connexion fibre à 800 Mbit/s télécharge au mieux combien de Mo par seconde ?'
+        code: "800 Mbit/s ÷ 8 = ? Mo/s"
+        output: "100"
+      - id: res-b-fill
+        type: fill
+        prompt: Complète.
+        code: |
+          Un réseau local s'appelle un {{?}}.
+          Un réseau étendu s'appelle un {{?}}.
+        blanks: [[LAN], [WAN]]
+    project:
+      id: res-b-projet
+      type: order
+      title: Le trajet d’une page web à la maison
+      difficulty: 1
+      prompt: Ton ordinateur en Wi-Fi ouvre un site web. Remets dans l’ordre les équipements traversés par la requête.
+      lines:
+        - La carte Wi-Fi de l’ordinateur
+        - Le point d’accès Wi-Fi de la box
+        - Le routeur de la box
+        - Les routeurs de l’opérateur et d’Internet
+        - Le serveur du site web
+      explanation: La requête part de ta carte réseau, passe par la box (Wi-Fi puis routeur), traverse Internet de routeur en routeur et arrive au serveur.
+    exam:
+      pass: 70
+      questions:
+        - id: res-b-ex1
+          type: mcq
+          prompt: Quel équipement relie plusieurs PC d’un même bureau avec des câbles ?
+          choices: [Un switch, Un modem, Un serveur DNS, Un vidéoprojecteur]
+          answer: 0
+        - id: res-b-ex2
+          type: mcq
+          prompt: Qu’est-ce qu’une adresse MAC ?
+          choices: [L’identifiant matériel d’une carte réseau, L’adresse d’un site web, Un mot de passe Wi-Fi, Une adresse postale]
+          answer: 0
+        - id: res-b-ex3
+          type: mcq
+          prompt: Internet est…
+          choices: [Un réseau de réseaux reliés par des routeurs, Un seul gros ordinateur, Un logiciel de Google, Le Wi-Fi de la box]
+          answer: 0
+        - id: res-b-ex4
+          type: mcq
+          prompt: La latence se mesure en…
+          choices: [Millisecondes, Gigaoctets, Mégapixels, Watts]
+          answer: 0
+
+  # ------------------------------------------------------------------
+  - slug: res-osi
+    title: Les modèles OSI et TCP/IP
+    summary: Les couches d’un réseau, l’encapsulation et le rôle de chaque protocole.
+    minutes: 25
+    concepts: [osi, tcp-ip, encapsulation]
+    sections:
+      - title: Un réseau en couches
+        body: |
+          Pour s’y retrouver, on découpe la communication en **couches**, chacune avec un rôle précis. Le modèle théorique **OSI** en compte 7 :
+
+          ```anim osi
+          ```
+
+          Le modèle **TCP/IP**, utilisé en pratique sur Internet, regroupe ces couches en 4 :
+
+          | TCP/IP | Couches OSI | Protocoles | Unité |
+          |---|---|---|---|
+          | Application | 7, 6, 5 | HTTP, HTTPS, DNS, SSH, SMTP | données |
+          | Transport | 4 | TCP, UDP | segment |
+          | Internet | 3 | IP, ICMP | paquet |
+          | Accès réseau | 2, 1 | Ethernet, Wi-Fi | trame, bits |
+      - title: L’encapsulation
+        body: |
+          À l’envoi, chaque couche **ajoute son en-tête** aux données de la couche du dessus, comme des enveloppes glissées les unes dans les autres :
+
+          `[Ethernet [IP [TCP [ HTTP : GET /index.html ]]]]`
+
+          À la réception, chaque couche **retire** son en-tête et passe le reste à la couche supérieure.
+
+          > 💡 Moyen mnémotechnique (OSI, de 1 à 7) : **P**our **L**e **R**éseau **T**out **S**e **P**asse **A**utomatiquement (Physique, Liaison, Réseau, Transport, Session, Présentation, Application).
+    exercises:
+      - id: res-osi-q1
+        type: mcq
+        prompt: À quelle couche OSI se trouve le protocole IP ?
+        choices: [Couche 3 - Réseau, Couche 7 - Application, Couche 1 - Physique, Couche 4 - Transport]
+        answer: 0
+      - id: res-osi-q2
+        type: mcq
+        prompt: Combien de couches compte le modèle TCP/IP ?
+        choices: ['4', '7', '3', '10']
+        answer: 0
+      - id: res-osi-order
+        type: order
+        prompt: Remets les couches OSI dans l’ordre, de la plus basse (1) à la plus haute.
+        lines: [Physique, Liaison de données, Réseau, Transport, Session, Présentation, Application]
+      - id: res-osi-q3
+        type: mcq
+        prompt: Que fait l’encapsulation ?
+        choices: [Chaque couche ajoute son en-tête aux données, Elle chiffre toujours les données, Elle compresse les fichiers, Elle supprime les paquets en double]
+        answer: 0
+      - id: res-osi-fill
+        type: fill
+        prompt: Complète les unités de données.
+        code: |
+          Couche transport : le {{?}}
+          Couche réseau : le {{?}}
+          Couche liaison : la {{?}}
+        blanks: [[segment], [paquet], [trame]]
+    project:
+      id: res-osi-projet
+      type: fill
+      title: Ranger les protocoles
+      difficulty: 2
+      prompt: Indique la couche du modèle TCP/IP de chaque protocole (Application, Transport, Internet ou Accès).
+      code: |
+        HTTPS : {{?}}
+        UDP : {{?}}
+        IP : {{?}}
+        Wi-Fi : {{?}}
+      blanks: [[Application, application], [Transport, transport], [Internet, internet], [Accès, accès, Acces, acces, 'Accès réseau']]
+    exam:
+      pass: 70
+      questions:
+        - id: res-osi-ex1
+          type: mcq
+          prompt: À quelle couche fonctionnent TCP et UDP ?
+          choices: [Transport, Réseau, Application, Physique]
+          answer: 0
+        - id: res-osi-ex2
+          type: mcq
+          prompt: Quelle couche transporte les bits sous forme de signaux électriques, lumineux ou radio ?
+          choices: [Physique, Session, Présentation, Transport]
+          answer: 0
+        - id: res-osi-ex3
+          type: mcq
+          prompt: HTTP, DNS et SSH sont des protocoles de la couche…
+          choices: [Application, Liaison, Réseau, Physique]
+          answer: 0
+        - id: res-osi-ex4
+          type: mcq
+          prompt: À la réception, chaque couche…
+          choices: [Retire son en-tête et transmet le reste à la couche supérieure, Ajoute un nouvel en-tête, Renvoie le paquet à l’expéditeur, Efface les données]
+          answer: 0

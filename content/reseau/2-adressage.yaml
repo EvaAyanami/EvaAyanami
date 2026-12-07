@@ -1,0 +1,219 @@
+language: reseau
+level: 2
+chapters:
+  # ------------------------------------------------------------------
+  - slug: res-ip
+    title: Adresses IP et sous-réseaux
+    summary: IPv4, masques, notation CIDR, adresses privées, passerelle et IPv6.
+    minutes: 35
+    concepts: [ipv4, masque, cidr, ipv6]
+    sections:
+      - title: L’adresse IPv4
+        body: |
+          Une adresse **IPv4** est un nombre de **32 bits**, écrit en 4 octets séparés par des points : `192.168.1.52`. Chaque octet va de 0 à 255.
+
+          Elle se découpe en deux parties :
+
+          - la partie **réseau** : identique pour toutes les machines du même réseau local ;
+          - la partie **hôte** : le numéro de la machine dans ce réseau.
+
+          Le **masque** indique où est la frontière. `255.255.255.0` s’écrit aussi **/24** (notation CIDR) : les 24 premiers bits sont pour le réseau.
+
+          ```anim subnet
+          ```
+      - title: Calculer un sous-réseau
+        body: |
+          Pour `192.168.1.52/24` :
+
+          | Élément | Valeur | Comment |
+          |---|---|---|
+          | Adresse réseau | 192.168.1.0 | partie hôte à 0 |
+          | Diffusion (broadcast) | 192.168.1.255 | partie hôte à 1 |
+          | Première machine | 192.168.1.1 | réseau + 1 |
+          | Dernière machine | 192.168.1.254 | diffusion − 1 |
+          | Nombre de machines | 254 | 2^(32−24) − 2 |
+
+          On retire 2 adresses : celle du réseau et celle de diffusion. En /26 il reste 2⁶ − 2 = **62** machines, en /30 seulement **2** (idéal pour relier deux routeurs).
+      - title: Adresses privées, passerelle et IPv6
+        body: |
+          Les plages **privées** ne sont jamais routées sur Internet : on les utilise à la maison et en entreprise.
+
+          | Plage | Exemple |
+          |---|---|
+          | 10.0.0.0/8 | entreprises |
+          | 172.16.0.0/12 | 172.16.0.0 à 172.31.255.255 |
+          | 192.168.0.0/16 | box internet |
+
+          `127.0.0.1` (*localhost*) désigne la machine elle-même.
+
+          La **passerelle par défaut** (souvent la box, 192.168.1.1) est le routeur qui reçoit tout ce qui sort du réseau local. La box traduit les adresses privées en son adresse publique : c’est le **NAT**.
+
+          **IPv6** utilise **128 bits** écrits en hexadécimal : `2001:db8:85a3::8a2e:370:7334` (les `::` remplacent une suite de zéros). Il y a de quoi donner des milliards d’adresses à chaque humain.
+    exercises:
+      - id: res-ip-q1
+        type: mcq
+        prompt: Combien de bits contient une adresse IPv4 ?
+        choices: ['32', '8', '64', '128']
+        answer: 0
+      - id: res-ip-p1
+        type: predict
+        prompt: 'Quelle est l’adresse réseau de 192.168.10.77/24 ?'
+        code: "192.168.10.77/24 → réseau ?"
+        output: "192.168.10.0"
+      - id: res-ip-p2
+        type: predict
+        prompt: 'Combien de machines peut-on adresser dans un réseau /26 ?'
+        code: "2^(32 − 26) − 2 = ?"
+        output: "62"
+      - id: res-ip-q2
+        type: mcq
+        prompt: Laquelle est une adresse privée ?
+        choices: ['10.4.2.1', '8.8.8.8', '82.67.147.236', '1.1.1.1']
+        answer: 0
+      - id: res-ip-q3
+        type: mcq
+        prompt: À quoi sert la passerelle par défaut ?
+        choices: [À envoyer les paquets destinés aux autres réseaux, À donner un nom aux machines, À chiffrer le Wi-Fi, À stocker les mots de passe]
+        answer: 0
+      - id: res-ip-fill
+        type: fill
+        prompt: Complète la correspondance masque / notation CIDR.
+        code: |
+          255.255.255.0 = /{{?}}
+          255.255.0.0 = /{{?}}
+          255.255.255.252 = /{{?}}
+        blanks: [['24'], ['16'], ['30']]
+    project:
+      id: res-ip-projet
+      type: fill
+      title: Plan d’adressage d’une petite entreprise
+      difficulty: 3
+      prompt: |
+        L’entreprise utilise le réseau `192.168.20.0/24`. Complète sa fiche réseau.
+      code: |
+        Masque en notation décimale : {{?}}
+        Adresse de diffusion : {{?}}
+        Première adresse utilisable : {{?}}
+        Dernière adresse utilisable : {{?}}
+        Nombre de machines possibles : {{?}}
+      blanks: [['255.255.255.0'], ['192.168.20.255'], ['192.168.20.1'], ['192.168.20.254'], ['254']]
+    exam:
+      pass: 70
+      questions:
+        - id: res-ip-ex1
+          type: predict
+          prompt: 'Quelle est l’adresse de diffusion de 10.0.5.9/24 ?'
+          code: "10.0.5.9/24 → diffusion ?"
+          output: "10.0.5.255"
+        - id: res-ip-ex2
+          type: mcq
+          prompt: Que désigne 127.0.0.1 ?
+          choices: [La machine elle-même (localhost), La box internet, Le serveur DNS de Google, Une adresse publique]
+          answer: 0
+        - id: res-ip-ex3
+          type: mcq
+          prompt: Combien de bits a une adresse IPv6 ?
+          choices: ['128', '32', '48', '256']
+          answer: 0
+        - id: res-ip-ex4
+          type: mcq
+          prompt: Que fait le NAT de la box ?
+          choices: [Il traduit les adresses privées du réseau local en l’adresse publique, Il attribue les noms de domaine, Il augmente le débit, Il bloque tous les sites]
+          answer: 0
+
+  # ------------------------------------------------------------------
+  - slug: res-dhcp-dns
+    title: DHCP et DNS
+    summary: Recevoir une adresse automatiquement et traduire les noms en adresses IP.
+    minutes: 30
+    concepts: [dhcp, dns, enregistrements]
+    sections:
+      - title: DHCP, l’adresse automatique
+        body: |
+          Configurer à la main l’adresse de chaque appareil serait pénible. Un **serveur DHCP** (souvent la box) distribue automatiquement : adresse IP, masque, passerelle et serveurs DNS. L’échange suit 4 étapes, **DORA** :
+
+          ```anim dhcp
+          ```
+
+          L’adresse est prêtée pour une durée, le **bail**. Pour un serveur ou un NAS, on préfère une **adresse fixe** : soit configurée à la main, soit une **réservation DHCP** (toujours la même adresse pour une adresse MAC donnée).
+      - title: DNS, l’annuaire d’Internet
+        body: |
+          Les humains retiennent des noms (`codemori.fr`), les machines utilisent des adresses IP. Le **DNS** fait la traduction :
+
+          ```anim dns
+          ```
+
+          Les principaux **enregistrements** d’une zone DNS :
+
+          | Type | Rôle | Exemple |
+          |---|---|---|
+          | **A** | nom → adresse IPv4 | `codemori.fr A 82.67.147.236` |
+          | **AAAA** | nom → adresse IPv6 | `codemori.fr AAAA 2001:db8::1` |
+          | **CNAME** | alias vers un autre nom | `www CNAME codemori.fr` |
+          | **MX** | serveur de messagerie | `MX 10 mail.codemori.fr` |
+          | **TXT** | texte libre (vérifications, SPF) | `v=spf1 …` |
+
+          Chaque réponse a un **TTL** : la durée pendant laquelle elle peut rester en cache. C’est pour ça qu’un changement de DNS peut mettre du temps à se propager.
+    exercises:
+      - id: res-dd-order
+        type: order
+        prompt: Remets dans l’ordre les étapes DHCP.
+        lines: [DISCOVER, OFFER, REQUEST, ACK]
+      - id: res-dd-q1
+        type: mcq
+        prompt: Quel enregistrement DNS associe un nom à une adresse IPv4 ?
+        choices: [A, MX, CNAME, TXT]
+        answer: 0
+      - id: res-dd-q2
+        type: mcq
+        prompt: Quel enregistrement désigne le serveur de messagerie d’un domaine ?
+        choices: [MX, AAAA, A, PTR]
+        answer: 0
+      - id: res-dd-q3
+        type: mcq
+        prompt: Ton NAS change d’adresse à chaque redémarrage. Quelle est la meilleure solution ?
+        choices: [Créer une réservation DHCP pour son adresse MAC, Changer de câble, Désactiver le DNS, Redémarrer la box chaque jour]
+        answer: 0
+      - id: res-dd-fill
+        type: fill
+        prompt: Complète.
+        code: |
+          Le protocole qui distribue les adresses IP : {{?}}
+          Le protocole qui traduit les noms en adresses : {{?}}
+          La durée de vie d'une réponse en cache : le {{?}}
+        blanks: [[DHCP, dhcp], [DNS, dns], [TTL, ttl]]
+    project:
+      id: res-dd-projet
+      type: fill
+      title: La zone DNS de ton site
+      difficulty: 3
+      prompt: |
+        Tu héberges Codemori sur ton NAS (adresse publique `82.67.147.236`) et ta messagerie chez un prestataire (`mx.mail.fr`). Complète les types d’enregistrements.
+      code: |
+        codemori.fr      {{?}}      82.67.147.236
+        www.codemori.fr  {{?}}  codemori.fr
+        codemori.fr      {{?}}  10 mx.mail.fr
+      blanks: [[A], [CNAME], [MX]]
+    exam:
+      pass: 70
+      questions:
+        - id: res-dd-ex1
+          type: mcq
+          prompt: Que distribue un serveur DHCP ?
+          choices: ['Adresse IP, masque, passerelle et DNS', Des noms de domaine, Des certificats HTTPS, Des mots de passe Wi-Fi]
+          answer: 0
+        - id: res-dd-ex2
+          type: mcq
+          prompt: Pourquoi un changement DNS met-il parfois des heures à être visible partout ?
+          choices: [Les anciennes réponses restent en cache jusqu’à expiration du TTL, Le DNS est lent par nature, Il faut redémarrer Internet, Les routeurs refusent les changements]
+          answer: 0
+        - id: res-dd-ex3
+          type: mcq
+          prompt: Un enregistrement CNAME est…
+          choices: [Un alias vers un autre nom, Une adresse IPv6, Un serveur de messagerie, Une clé de chiffrement]
+          answer: 0
+        - id: res-dd-ex4
+          type: mcq
+          prompt: Quelle commande interroge le DNS sous Windows et Linux ?
+          choices: [nslookup, ipconfig, chkdsk, format]
+          answer: 0

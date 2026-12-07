@@ -5,7 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Crown, Zap, Play, RotateCcw, Clock, Gift, ShieldOff, Sparkles, Infinity as InfinityIcon } from 'lucide-react';
+import { Crown, Zap, Play, RotateCcw, Clock, Gift, ShieldOff, Sparkles, X, Infinity as InfinityIcon } from 'lucide-react';
 import { api, ApiError } from './api';
 import { useAuth } from './auth';
 import { Modal } from '../components/ui';
@@ -39,7 +39,7 @@ export interface Plan {
   payments: boolean;
   streakProtection: boolean;
   canManageBilling: boolean;
-  ads: { provider: 'house' | 'adsense'; client: string | null; slotReward: string | null; slotBanner: string | null };
+  ads: { provider: 'house' | 'adsense'; client: string | null; slotReward: string | null; slotBanner: string | null; slotCard: string | null; cards: boolean };
 }
 
 type LimitCode = 'NO_ENERGY' | 'RUN_QUOTA' | 'PREMIUM_ONLY';
@@ -288,6 +288,106 @@ export function FreeBanner() {
       </div>
       <span className="rounded-2xl bg-white/20 px-3 py-2 font-black transition group-hover:bg-white/30">{t("Découvrir")}</span>
     </Link>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Encarts publicitaires (comptes gratuits)                            */
+/* ------------------------------------------------------------------ */
+
+interface CardAd { id: string; title: string; body: string; imageUrl: string | null; linkUrl: string | null; linkLabel: string | null }
+
+const HOUSE_PROMOS = [
+  { title: 'Codemori sans publicité', body: 'Premium retire toutes les pubs, débloque l’énergie illimitée et l’IA de Kiri.', cta: 'Voir Premium' },
+  { title: 'Soutiens Codemori', body: 'Les publicités et Premium financent l’hébergement et les nouveaux cours. Merci 💜', cta: 'Découvrir' },
+  { title: 'Énergie illimitée', body: 'Enchaîne les leçons sans attendre la recharge, avec Premium.', cta: 'Essayer' },
+];
+
+function hiddenToday(placement: string) {
+  try {
+    return localStorage.getItem(`cm-encart-${placement}`) === new Date().toISOString().slice(0, 10);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Encart « Publicité » intégré au contenu, pour les comptes gratuits uniquement.
+ * Règles : un seul par page, sous le contenu principal, jamais pendant un exercice ou un examen,
+ * hauteur réservée (pas de saut de mise en page) et masquable jusqu'au lendemain.
+ */
+export function AdCard({ placement, className }: { placement: string; className?: string }) {
+  const { plan, adBlocked } = usePlan();
+  const [hidden, setHidden] = useState(() => hiddenToday(placement));
+  const [house, setHouse] = useState<CardAd | null | undefined>(undefined);
+  const [promo] = useState(() => HOUSE_PROMOS[Math.floor(Math.random() * HOUSE_PROMOS.length)]);
+  const active = !!plan && !plan.unlimited && plan.ads.cards && !hidden;
+  const adsense = active && !!plan?.ads.slotCard && !!plan.ads.client && !adBlocked;
+
+  useEffect(() => {
+    if (!active || adsense) return;
+    let alive = true;
+    api<{ ad: CardAd | null }>('/ads/card')
+      .then((r) => alive && setHouse(r.ad))
+      .catch(() => alive && setHouse(null));
+    return () => {
+      alive = false;
+    };
+  }, [active, adsense]);
+
+  if (!active || !plan) return null;
+  const hide = () => {
+    try {
+      localStorage.setItem(`cm-encart-${placement}`, new Date().toISOString().slice(0, 10));
+    } catch {
+      /* stockage indisponible : masqué pour cette page seulement */
+    }
+    setHidden(true);
+  };
+
+  return (
+    <aside className={`card relative mt-8 !p-3 ${className ?? ''}`} aria-label={t('Publicité')}>
+      <div className="mb-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-ink-400">
+        <span>{t('Publicité')}</span>
+        <span className="flex items-center gap-3">
+          <Link to="/premium" className="normal-case tracking-normal hover:text-brand-500">{t('Retirer les pubs')}</Link>
+          <button onClick={hide} className="rounded-full p-1 hover:bg-ink-100 dark:hover:bg-ink-800" title={t('Masquer jusqu’à demain')} aria-label={t('Masquer jusqu’à demain')}>
+            <X size={12} />
+          </button>
+        </span>
+      </div>
+      {adsense ? (
+        <div className="min-h-[100px]">
+          <AdSenseUnit client={plan.ads.client!} slot={plan.ads.slotCard!} format="auto" />
+        </div>
+      ) : house ? (
+        <a
+          href={house.linkUrl ?? '#'}
+          target="_blank"
+          rel="noopener sponsored"
+          onClick={() => api(`/ads/card/${house.id}/click`, { body: {} }).catch(() => {})}
+          className="flex min-h-[100px] items-center gap-4 rounded-2xl p-2 transition hover:bg-ink-50 dark:hover:bg-ink-800/60"
+        >
+          {house.imageUrl && <img src={house.imageUrl} alt="" className="h-20 w-20 shrink-0 rounded-xl object-cover" />}
+          <div className="min-w-0 flex-1">
+            <div className="font-black">{house.title}</div>
+            <div className="muted line-clamp-2 text-sm">{house.body}</div>
+          </div>
+          {house.linkLabel && <span className="btn-ghost shrink-0 !py-1.5 text-sm">{house.linkLabel}</span>}
+        </a>
+      ) : (
+        <Link to="/premium" className="flex min-h-[100px] items-center gap-4 rounded-2xl p-2 transition hover:bg-ink-50 dark:hover:bg-ink-800/60">
+          <Mascot mood="happy" size={56} crown />
+          <div className="min-w-0 flex-1">
+            <div className="font-black">{t(promo.title)}</div>
+            <div className="muted text-sm">{t(promo.body)}</div>
+          </div>
+          <span className="btn-primary shrink-0 !py-1.5 text-sm">
+            <Crown size={14} /> {t(promo.cta)}
+          </span>
+        </Link>
+      )}
+    </aside>
   );
 }
 
