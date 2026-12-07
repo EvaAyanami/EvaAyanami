@@ -14,6 +14,18 @@ TrueNAS ne compile pas les images : l’application utilise des **images prêtes
 4. **Rends-les publiques** (le plus simple) : pour chaque package, *Package settings → Change visibility → Public*.
    Sinon, garde-les privées et ajoute un identifiant dans TrueNAS : *Apps → Configuration → Manage Container Images* (ou *Docker Registries*), registre `ghcr.io`, ton nom GitHub et un *Personal Access Token* avec la permission `read:packages`.
 
+### Dépôt GitHub privé
+
+Le dépôt peut être privé : la CI continue de construire et publier les images (elle utilise le jeton automatique `GITHUB_TOKEN`). Attention, les images contiennent le code de l'application : si tu passes le dépôt en privé pour protéger le code, **passe aussi les images en privé** et donne un accès en lecture à TrueNAS.
+
+1. GitHub → dépôt → *Settings → General → Danger Zone → Change visibility → Make private*.
+2. Pour chaque image (*ton profil → Packages → codemori-…*) : *Package settings → Change visibility → Private*. Vérifie au même endroit, dans *Manage Actions access*, que le dépôt a le rôle **Write** (sinon la CI ne peut plus publier).
+3. Crée un jeton de lecture : GitHub → *Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token*, coche **uniquement `read:packages`**, durée « No expiration » (ou une longue durée, et note de le renouveler).
+4. Dans TrueNAS : *Apps → Configuration → Manage Container Images → Docker Registries → Add* (selon la version : *Apps → Configuration → Docker Registries*) : URI `https://ghcr.io`, utilisateur = ton nom GitHub, mot de passe = le jeton.
+5. Teste : *Apps → codemori → Edit → Save*. Les images doivent se télécharger sans erreur `unauthorized`.
+
+Le plan gratuit de GitHub offre 2 000 minutes d'Actions par mois pour les dépôts privés : une publication complète prend ≈ 20 minutes la première fois, beaucoup moins ensuite grâce au cache.
+
 ## 2. Préparer les secrets
 
 Dans *System → Shell* de TrueNAS :
@@ -66,6 +78,8 @@ L’application fonctionne en HTTP sur le réseau local. Pour un accès sécuris
 - ou un tunnel **Cloudflare**.
 
 Puis, dans le YAML : `COOKIE_SECURE: "true"` et `PUBLIC_URL: https://ton-domaine`.
+
+Guide pas à pas avec un domaine OVH, Nginx Proxy Manager et Let's Encrypt : [nom-de-domaine.md](nom-de-domaine.md).
 
 ## 6. Mises à jour
 
