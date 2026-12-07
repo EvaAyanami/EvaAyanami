@@ -96,7 +96,7 @@ export default function TwoFactorCard() {
         </>
       )}
 
-      <Modal open={step !== 'idle'} onClose={reset} title={step === 'codes' ? 'Tes codes de secours' : step === 'disable' ? 'Désactiver la double authentification' : step === 'regen' ? 'Nouveaux codes de secours' : 'Activer la double authentification'}>
+      <Modal open={step !== 'idle'} onClose={reset} title={step === 'codes' ? t('Tes codes de secours') : step === 'disable' ? t('Désactiver la double authentification') : step === 'regen' ? t('Nouveaux codes de secours') : t('Activer la double authentification')}>
         {step === 'password' && (
           <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); start(); }}>
             <p className="text-sm">{t("Confirme ton mot de passe pour commencer.")}</p>
@@ -140,7 +140,7 @@ export default function TwoFactorCard() {
             <input className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("Mot de passe")} />
             <input className="input font-mono" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t("Code de l’application ou code de secours")} />
             <button className={step === 'disable' ? 'btn-danger w-full' : 'btn-primary w-full'} disabled={!password || code.length < 6 || busy}>
-              {step === 'disable' ? 'Désactiver' : 'Générer de nouveaux codes'}
+              {step === 'disable' ? t('Désactiver') : t('Générer de nouveaux codes')}
             </button>
           </form>
         )}

@@ -424,7 +424,7 @@ export default function Exercise({ exercise: ex, language, mode = 'practice', on
               <span className="mr-2 rounded-lg bg-ink-100 px-2 py-1 font-mono text-xs font-bold dark:bg-ink-800">{langMeta(lang)?.file}</span>
               {saved !== 'idle' && (
                 <span className="muted flex items-center gap-1 text-xs">
-                  <Save size={12} /> {saved === 'saving' ? 'Sauvegarde…' : 'Sauvegardé'}
+                  <Save size={12} /> {saved === 'saving' ? t('Sauvegarde…') : t('Sauvegardé')}
                 </span>
               )}
               <div className="flex-1" />

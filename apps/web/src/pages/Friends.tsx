@@ -97,7 +97,7 @@ export default function Friends() {
     setBusy(true);
     try {
       const r = await api<{ accepted: boolean }>('/friends/request', { body: { tag } });
-      toast(r.accepted ? 'Vous êtes maintenant amis ! 🎉' : 'Demande envoyée', 'success');
+      toast(r.accepted ? t('Vous êtes maintenant amis ! 🎉') : t('Demande envoyée'), 'success');
       setTag('');
       reload();
     } catch (err) {

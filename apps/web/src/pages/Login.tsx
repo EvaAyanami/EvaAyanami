@@ -105,7 +105,7 @@ export default function Login({ mode }: { mode: 'login' | 'register' }) {
             <button className="btn-primary w-full py-3 text-lg" disabled={busy || otp.length < 6}>{t("Valider")}</button>
             <div className="flex justify-between text-sm">
               <button type="button" className="font-bold text-brand-500" onClick={() => { setUseRecovery(!useRecovery); setOtp(''); }}>
-                {useRecovery ? 'Utiliser l’application' : 'Utiliser un code de secours'}
+                {useRecovery ? t('Utiliser l’application') : t('Utiliser un code de secours')}
               </button>
               <button type="button" className="muted font-bold" onClick={() => { setTicket(null); setOtp(''); setError(''); }}>{t("Retour")}</button>
             </div>
@@ -116,7 +116,7 @@ export default function Login({ mode }: { mode: 'login' | 'register' }) {
           <div className="md:hidden">
             <Mascot mood="happy" size={110} />
           </div>
-          <h1 className="text-2xl">{mode === 'login' ? 'Bon retour parmi nous !' : 'Crée ton compte'}</h1>
+          <h1 className="text-2xl">{mode === 'login' ? t('Bon retour parmi nous !') : t('Crée ton compte')}</h1>
           {mode === 'login' ? (
             <div>
               <label className="label" htmlFor="login">{t("E-mail ou pseudo")}</label>
@@ -147,7 +147,7 @@ export default function Login({ mode }: { mode: 'login' | 'register' }) {
           </div>
           {error && <div className="animate-shake rounded-2xl bg-rose-50 px-4 py-2 text-sm font-bold text-rose-600 dark:bg-rose-950/30">{error}</div>}
           <button className="btn-primary w-full py-3 text-lg" disabled={busy}>
-            {mode === 'login' ? 'Se connecter' : 'Commencer l’aventure'}
+            {mode === 'login' ? t('Se connecter') : t('Commencer l’aventure')}
           </button>
           {(providers.google || providers.facebook) && (
             <div className="space-y-2">

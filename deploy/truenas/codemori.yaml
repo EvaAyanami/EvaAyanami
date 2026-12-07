@@ -11,6 +11,7 @@
 # (uniquement des lettres et des chiffres : ils sont insérés dans une URL)
 #
 # Accès : http://IP-DU-NAS:30480 — guide complet : docs/truenas.md
+# Mises à jour : automatiques (service watchtower), ≈ 5 min après la CI GitHub.
 # Si tu as forké le dépôt, remplace « evaayanami » par ton nom GitHub.
 # ==============================================================================
 
@@ -19,6 +20,8 @@ services:
   sandbox-rust:
     image: ghcr.io/evaayanami/codemori-sandbox-rust:latest
     pull_policy: always
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint: ["/bin/true"]
     restart: "no"
     network_mode: none
@@ -26,6 +29,8 @@ services:
   sandbox-cpp:
     image: ghcr.io/evaayanami/codemori-sandbox-cpp:latest
     pull_policy: always
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint: ["/bin/true"]
     restart: "no"
     network_mode: none
@@ -33,6 +38,8 @@ services:
   sandbox-java:
     image: ghcr.io/evaayanami/codemori-sandbox-java:latest
     pull_policy: always
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint: ["/bin/true"]
     restart: "no"
     network_mode: none
@@ -40,6 +47,8 @@ services:
   sandbox-python:
     image: ghcr.io/evaayanami/codemori-sandbox-python:latest
     pull_policy: always
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint: ["/bin/true"]
     restart: "no"
     network_mode: none
@@ -47,6 +56,8 @@ services:
   sandbox-php:
     image: ghcr.io/evaayanami/codemori-sandbox-php:latest
     pull_policy: always
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     entrypoint: ["/bin/true"]
     restart: "no"
     network_mode: none
@@ -73,6 +84,8 @@ services:
     image: ghcr.io/evaayanami/codemori-runner:latest
     pull_policy: always
     restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     environment:
       RUNNER_TOKEN: JETON_RUNNER                   # À CHANGER (identique à l'app)
       RUNNER_MAX_PARALLEL: "2"                     # compilations simultanées
@@ -97,6 +110,8 @@ services:
     image: ghcr.io/evaayanami/codemori-app:latest
     pull_policy: always
     restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
     ports:
       - "30480:4000"
     environment:
@@ -136,6 +151,29 @@ services:
     depends_on:
       db: { condition: service_healthy }
       runner: { condition: service_started }
+
+  # --- Mises à jour automatiques -------------------------------------------------
+  # Vérifie toutes les 5 minutes si la CI GitHub a publié de nouvelles images
+  # et redémarre UNIQUEMENT les conteneurs Codemori portant le label
+  # com.centurylinklabs.watchtower.enable (la base de données et tes autres apps
+  # ne sont jamais touchées). Dépôt/images privés : renseigne REPO_USER/REPO_PASS
+  # (jeton GitHub classic limité à read:packages). Voir docs/truenas.md § 6.
+  watchtower:
+    image: nickfedor/watchtower:latest
+    restart: unless-stopped
+    environment:
+      WATCHTOWER_POLL_INTERVAL: "300"
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_INCLUDE_STOPPED: "true"      # met aussi à jour les images des bacs à sable
+      WATCHTOWER_REVIVE_STOPPED: "false"
+      WATCHTOWER_CLEANUP: "true"              # supprime les anciennes images
+      WATCHTOWER_ROLLING_RESTART: "true"
+      TZ: Europe/Paris
+      # Images privées sur ghcr.io :
+      # REPO_USER: ton-nom-github
+      # REPO_PASS: ghp_ton_jeton_read_packages
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
 
 networks:
   interne:
