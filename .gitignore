@@ -9,3 +9,4 @@ apps/web/dist/
 apps/api/dist/
 apps/runner/dist/
 *.tsbuildinfo
+__pycache__/
