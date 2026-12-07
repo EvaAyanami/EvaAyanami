@@ -92,3 +92,23 @@ test('QCM : choix mélangés et correction cohérente', async () => {
   assert.equal((await grade(ex, { choice: (position + 1) % 4 }, 'rust')).correct, false);
   assert.equal((await grade(ex, { choice: position }, 'rust')).reveal?.answer, position);
 });
+
+test('Ko-fi : jours de Premium selon le paiement', async () => {
+  const { kofiDays } = await import('./kofi.js');
+  const s = {
+    shopOffers: [
+      { id: 'm1', months: 1, days: 30, priceCents: 499, label: '1 mois' },
+      { id: 'm2', months: 2, days: 60, priceCents: 998, label: '2 mois' },
+      { id: 'm3', months: 3, days: 90, priceCents: 1250, label: '3 mois', best: true },
+    ],
+    kofiSubscriptionDays: 31,
+    kofiDonationsGivePremium: true,
+  } as any;
+  assert.equal(kofiDays({ type: 'Subscription', amountCents: 499, subscription: true }, s), 31);
+  assert.equal(kofiDays({ type: 'Subscription', amountCents: 300, subscription: true }, s), 0);
+  assert.equal(kofiDays({ type: 'Shop Order', amountCents: 1250, subscription: false }, s), 90);
+  assert.equal(kofiDays({ type: 'Shop Order', amountCents: 998, subscription: false }, s), 60);
+  assert.equal(kofiDays({ type: 'Donation', amountCents: 1000, subscription: false }, s), 60);
+  assert.equal(kofiDays({ type: 'Donation', amountCents: 300, subscription: false }, s), 0);
+  assert.equal(kofiDays({ type: 'Donation', amountCents: 1000, subscription: false }, { ...s, kofiDonationsGivePremium: false }), 0);
+});

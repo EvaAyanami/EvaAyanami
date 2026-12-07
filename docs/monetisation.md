@@ -57,6 +57,37 @@ Le webhook prévient Codemori des paiements même si l'acheteur ferme la page. I
 
 > **Côté légal (France)** : vendre en ligne demande un statut (la micro-entreprise suffit pour démarrer) et des mentions légales et CGV sur le site. Stripe te donne un récapitulatif des ventes pour ta déclaration. Renseigne-toi auprès de l'URSSAF ou d'un comptable pour la TVA.
 
+## 2 bis. Ko-fi (abonnements sans Stripe)
+
+Ko-fi encaisse par carte et PayPal, sans société ni configuration Stripe. Chaque paiement est transformé **automatiquement** en Premium grâce au webhook de Ko-fi.
+
+### Ce que Codemori fait de chaque paiement
+
+| Paiement Ko-fi | Premium accordé |
+|---|---|
+| **Abonnement** (adhésion mensuelle, « Membership ») | 31 jours à chaque mensualité payée (réglable : `kofiSubscriptionDays`) |
+| **Boutique** (articles 1, 2, 3 mois) | la durée de l'offre au même prix (4,99 € → 30 j, 9,98 € → 60 j, 12,50 € → 90 j) |
+| **Don** | au prorata dès le prix d'un mois (ex. 10 € → 60 j) ; en dessous, un simple merci. Désactivable : `kofiDonationsGivePremium` |
+
+Le paiement est rattaché au compte qui a écrit **`pseudo#1234`** (ou `@pseudo`) dans le message Ko-fi, sinon au compte qui a la **même adresse e-mail**. La page *Premium* affiche à chacun son pseudo à copier. Si aucun compte ne correspond, une **clé Premium** est générée et envoyée par e-mail à l'adresse du paiement (SMTP nécessaire), et elle apparaît dans *Monétisation → Paiements Ko-fi*. Un même paiement n'est jamais compté deux fois.
+
+### Mise en place
+
+1. Crée ta page sur **ko-fi.com** et mets ta photo de profil.
+2. **Abonnement** : *Memberships → Enable* → crée un palier « Premium » à **4,99 € / mois**. Dans la description du palier, ajoute : « Écris ton pseudo#1234 Codemori dans le message, ou utilise la même adresse e-mail que ton compte. »
+3. **Sans abonnement** (facultatif) : *Shop* → 3 articles numériques « Codemori Premium 1 mois » (4,99 €), « 2 mois » (9,98 €), « 3 mois » (12,50 €). Ko-fi n'a rien à livrer : le Premium est ajouté par Codemori.
+4. **Webhook** : *Settings → More → API* → **Webhook URL** = `https://ton-domaine/api/billing/kofi` (affichée aussi dans *Monétisation*), puis copie le **Verification Token**.
+5. Dans le YAML de l'app :
+
+```yaml
+KOFI_URL: https://ko-fi.com/ton-pseudo
+KOFI_VERIFICATION_TOKEN: le-jeton-copié
+```
+
+6. *Save*, puis teste avec **Send Single Donation Test** dans la page API de Ko-fi : la ligne doit apparaître dans *Monétisation → Paiements Ko-fi* (un don test de faible montant s'affiche « merci (sans Premium) »).
+
+Frais : sur le plan gratuit, Ko-fi prélève une commission sur les adhésions et la boutique (les dons en sont exemptés), en plus des frais PayPal/Stripe. Vérifie les montants actuels sur ko-fi.com, ou passe à Ko-fi Gold si le volume le justifie.
+
 ## 3. Vendre des clés sur Discord
 
 Les clés sont des codes génériques : tu peux les vendre où tu veux.

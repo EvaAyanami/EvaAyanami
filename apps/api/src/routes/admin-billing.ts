@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { prisma } from '../db.js';
 import { config } from '../config.js';
+import { kofiConfigured, kofiLinks } from '../lib/kofi.js';
 import { requireAdmin } from '../lib/auth.js';
 import { badRequest, notFound } from '../lib/http.js';
 import { extendPremium, paymentsConfigured, premiumHistory, setPremiumUntil, stripeConfigured } from '../lib/plan.js';
@@ -44,9 +45,19 @@ export default async function adminBillingRoutes(app: FastifyInstance) {
       premium, former, codes, adViewsDay, adRewardsDay, ads,
       sales: { count: sales._count, totalCents: sales._sum.amountCents ?? 0 },
       stripe: { configured: stripeConfigured(), payments: paymentsConfigured(), webhook: !!config.stripe.webhookSecret, webhookUrl: `${config.publicUrl.replace(/\/$/, '')}/api/billing/webhook` },
+      kofi: { configured: kofiConfigured(), links: kofiLinks(), webhookUrl: `${config.publicUrl.replace(/\/$/, '')}/api/billing/kofi` },
       adsProvider: config.ads.provider,
       adsense: { client: config.ads.adsenseClient || null, slotReward: !!config.ads.adsenseSlotReward, slotBanner: !!config.ads.adsenseSlotBanner },
     };
+  });
+
+  /* ---------- Paiements Ko-fi ---------- */
+  app.get('/admin/kofi', async () => {
+    const [payments, total] = await Promise.all([
+      prisma.kofiPayment.findMany({ orderBy: { createdAt: 'desc' }, take: 100, include: { user: { select: { username: true, discriminator: true } } } }),
+      prisma.kofiPayment.aggregate({ _sum: { amountCents: true }, _count: true }),
+    ]);
+    return { payments, count: total._count, totalCents: total._sum.amountCents ?? 0 };
   });
 
   /* ---------- Codes d'activation ---------- */

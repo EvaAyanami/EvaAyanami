@@ -39,6 +39,7 @@ export interface Plan {
   payments: boolean;
   streakProtection: boolean;
   canManageBilling: boolean;
+  kofi: { page: string; tiers: string; shop: string; tag: string; auto: boolean } | null;
   ads: { provider: 'house' | 'adsense'; client: string | null; slotReward: string | null; slotBanner: string | null; slotCard: string | null; cards: boolean };
 }
 

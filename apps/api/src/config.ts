@@ -28,6 +28,14 @@ export const config = {
   },
   /** Clé de chiffrement des secrets de double authentification (à défaut : dérivée du jeton du runner). */
   appSecret: env('APP_SECRET', env('RUNNER_TOKEN', 'codemori-dev-secret')),
+  /**
+   * Ko-fi : abonnements (adhésions), dons et boutique Ko-fi convertis en Premium.
+   * KOFI_URL : ta page (https://ko-fi.com/ton-pseudo). KOFI_VERIFICATION_TOKEN : Ko-fi → Settings → API.
+   */
+  kofi: {
+    url: env('KOFI_URL'),
+    verificationToken: env('KOFI_VERIFICATION_TOKEN'),
+  },
   stripe: {
     secretKey: env('STRIPE_SECRET_KEY'),
     priceId: env('STRIPE_PRICE_ID'),

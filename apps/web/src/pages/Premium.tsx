@@ -104,6 +104,11 @@ export default function Premium() {
   }
 
   async function buy(offer: string) {
+    // Sans paiement par carte sur le serveur, la boutique Ko-fi prend le relais.
+    if (!shop.data?.payments && plan?.kofi) {
+      window.open(plan.kofi.shop, '_blank', 'noopener');
+      return;
+    }
     setBusy(offer);
     try {
       const r = await api<{ url: string }>('/shop/checkout', { body: { offer } });
@@ -209,8 +214,12 @@ export default function Premium() {
       <p className="muted mb-8 text-center text-xs">
         {shop.data?.payments
           ? 'Paiement sécurisé par carte, Apple Pay, Google Pay ou Link. Tu reçois ta clé immédiatement.'
-          : 'Le paiement en ligne n’est pas encore activé sur ce serveur : obtiens une clé auprès de l’administrateur ou sur le Discord de la communauté, puis active-la ci-dessous.'}
+          : plan?.kofi
+            ? t('Paiement sur Ko-fi (carte ou PayPal) : écris ton pseudo dans le message, voir ci-dessous.')
+            : 'Le paiement en ligne n’est pas encore activé sur ce serveur : obtiens une clé auprès de l’administrateur ou sur le Discord de la communauté, puis active-la ci-dessous.'}
       </p>
+
+      {plan?.kofi && <KofiCard kofi={plan.kofi} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* Activer une clé */}
@@ -330,5 +339,50 @@ export default function Premium() {
         )}
       </Modal>
     </div>
+  );
+}
+
+/** Paiement par Ko-fi : abonnement mensuel ou achat ponctuel, rattaché au compte par le pseudo ou l'e-mail. */
+function KofiCard({ kofi }: { kofi: { page: string; tiers: string; shop: string; tag: string; auto: boolean } }) {
+  const { toast } = useFeedback();
+  const copy = () => {
+    navigator.clipboard?.writeText(kofi.tag).then(
+      () => toast(t('Pseudo copié !'), 'success'),
+      () => toast(kofi.tag, 'info'),
+    );
+  };
+  return (
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="card mb-8 overflow-hidden !p-0">
+      <div className="flex flex-col gap-5 p-6 md:flex-row md:items-center">
+        <div className="flex-1">
+          <h2 className="section-title flex items-center gap-2">☕ {t('Soutenir Codemori sur Ko-fi')}</h2>
+          <p className="muted mt-1 text-sm">{t('Abonnement mensuel ou paiement ponctuel, par carte ou PayPal. Chaque paiement ajoute du Premium à ton compte.')}</p>
+          <div className="mt-4 rounded-2xl bg-ink-50 p-3 text-sm dark:bg-ink-800/60">
+            {kofi.auto ? (
+              <>
+                <b>{t('Pour que le Premium s’ajoute tout seul :')}</b> {t('utilise sur Ko-fi la même adresse e-mail que ton compte, ou écris ton pseudo dans le message :')}
+              </>
+            ) : (
+              <b>{t('Écris ton pseudo dans le message Ko-fi :')}</b>
+            )}
+            <div className="mt-2 flex items-center gap-2">
+              <code className="rounded-xl bg-white px-3 py-1.5 font-mono font-black text-brand-600 dark:bg-ink-900 dark:text-brand-300">{kofi.tag}</code>
+              <button type="button" className="btn-ghost btn-sm" onClick={copy}>
+                <Copy size={14} /> {t('Copier')}
+              </button>
+            </div>
+            {!kofi.auto && <p className="muted mt-2 text-xs">{t('L’administrateur active ensuite ton Premium à la main.')}</p>}
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-col gap-2 md:w-60">
+          <a href={kofi.tiers} target="_blank" rel="noopener noreferrer" className="btn-primary">
+            <Crown size={16} /> {t('S’abonner sur Ko-fi')}
+          </a>
+          <a href={kofi.shop} target="_blank" rel="noopener noreferrer" className="btn-outline">
+            <ShoppingBag size={16} /> {t('1, 2 ou 3 mois (sans abonnement)')}
+          </a>
+        </div>
+      </div>
+    </motion.div>
   );
 }

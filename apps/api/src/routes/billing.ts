@@ -7,6 +7,7 @@ import { HttpError, badRequest, notFound } from '../lib/http.js';
 import { getSettings } from '../lib/settings.js';
 import { extendPremium, gainEnergy, paymentsConfigured, planStatus, premiumHistory, refreshUsage, stripeConfigured, unlimited } from '../lib/plan.js';
 import { fulfillPurchase, handleStripeEvent, stripe, verifyStripeSignature } from '../lib/stripe.js';
+import { handleKofi, kofiConfigured, kofiTokenValid, type KofiData } from '../lib/kofi.js';
 import type { User } from '@prisma/client';
 import { parse } from './auth.js';
 
@@ -144,6 +145,31 @@ export default async function billingRoutes(app: FastifyInstance) {
       if (!verifyStripeSignature(raw, req.headers['stripe-signature'] as string | undefined, config.stripe.webhookSecret)) return reply.code(400).send({ error: 'Signature invalide' });
       await handleStripeEvent(JSON.parse(raw.toString('utf8')));
       return { received: true };
+    });
+  });
+
+  // Webhook Ko-fi : formulaire avec un champ « data » contenant le JSON du paiement.
+  await app.register(async (hook) => {
+    hook.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string' }, (_req, body, done) => {
+      try {
+        done(null, Object.fromEntries(new URLSearchParams(body as string)));
+      } catch (e) {
+        done(e as Error, undefined);
+      }
+    });
+    hook.post('/billing/kofi', { config: { rateLimit: { max: 60, timeWindow: '1 minute' } } }, async (req, reply) => {
+      if (!kofiConfigured()) return reply.code(404).send({ error: 'Ko-fi non configuré' });
+      const raw = (req.body as Record<string, unknown> | undefined)?.data ?? req.body;
+      let data: KofiData;
+      try {
+        data = typeof raw === 'string' ? JSON.parse(raw) : (raw as KofiData);
+      } catch {
+        return reply.code(400).send({ error: 'Données Ko-fi illisibles' });
+      }
+      if (!data || !kofiTokenValid(data.verification_token)) return reply.code(401).send({ error: 'Jeton de vérification Ko-fi invalide' });
+      const r = await handleKofi(data);
+      req.log.info({ kofi: r.status, type: data.type }, 'paiement Ko-fi');
+      return { ok: true, status: r.status };
     });
   });
 

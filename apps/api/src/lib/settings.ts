@@ -38,6 +38,10 @@ export const DEFAULT_SETTINGS = {
   reviewRefillsEnergy: true,
   aiPremiumOnly: true,
   premiumPriceLabel: '4,99 € / mois',
+  /** Ko-fi : jours de Premium par paiement mensuel d'abonnement (31 = marge d'un jour). */
+  kofiSubscriptionDays: 31,
+  /** Ko-fi : un don d'au moins le prix d'un mois donne du Premium au prorata. */
+  kofiDonationsGivePremium: true,
   /** Boutique : clés Premium (prix en centimes d'euro). */
   shopOffers: [
     { id: 'm1', months: 1, days: 30, priceCents: 499, label: '1 mois' },
