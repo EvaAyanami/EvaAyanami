@@ -63,11 +63,17 @@ Ko-fi encaisse par carte et PayPal, sans société ni configuration Stripe. Chaq
 
 ### Ce que Codemori fait de chaque paiement
 
-| Paiement Ko-fi | Premium accordé |
+Le nombre de jours dépend **uniquement du montant**, selon la grille de prix de la boutique (*Monétisation → Réglages → Offres de la boutique*) : abonnement, achat ou don, tout est traité pareil.
+
+| Montant payé | Premium |
 |---|---|
-| **Abonnement** (adhésion mensuelle, « Membership ») | 31 jours à chaque mensualité payée (réglable : `kofiSubscriptionDays`) |
-| **Boutique** (articles 1, 2, 3 mois) | la durée de l'offre au même prix (4,99 € → 30 j, 9,98 € → 60 j, 12,50 € → 90 j) |
-| **Don** | au prorata dès le prix d'un mois (ex. 10 € → 60 j) ; en dessous, un simple merci. Désactivable : `kofiDonationsGivePremium` |
+| 4,99 € | 30 jours (1 mois) |
+| 9,98 € | 60 jours (2 mois) |
+| 12,50 € | 90 jours (3 mois) |
+| autre montant | les meilleures offres d'abord, puis le reste au prorata du prix d'un mois |
+
+Exemples : 25 € → 180 jours (2 × 3 mois) ; 20 € → 90 + 30 + 15 = 135 jours ; 2,50 € → 15 jours.
+Pour un **abonnement**, chaque mensualité ajoute 1 jour de marge (`kofiSubscriptionGraceDays`) pour qu'il n'y ait pas de coupure entre deux paiements : 4,99 €/mois → 31 jours par mois. Si tu modifies les prix de la boutique, Ko-fi suit automatiquement. Les dons peuvent être exclus avec `kofiDonationsGivePremium`.
 
 Le paiement est rattaché au compte qui a écrit **`pseudo#1234`** (ou `@pseudo`) dans le message Ko-fi, sinon au compte qui a la **même adresse e-mail**. La page *Premium* affiche à chacun son pseudo à copier. Si aucun compte ne correspond, une **clé Premium** est générée et envoyée par e-mail à l'adresse du paiement (SMTP nécessaire), et elle apparaît dans *Monétisation → Paiements Ko-fi*. Un même paiement n'est jamais compté deux fois.
 
@@ -84,7 +90,7 @@ KOFI_URL: https://ko-fi.com/ton-pseudo
 KOFI_VERIFICATION_TOKEN: le-jeton-copié
 ```
 
-6. *Save*, puis teste avec **Send Single Donation Test** dans la page API de Ko-fi : la ligne doit apparaître dans *Monétisation → Paiements Ko-fi* (un don test de faible montant s'affiche « merci (sans Premium) »).
+6. *Save*, puis teste avec **Send Single Donation Test** dans la page API de Ko-fi : la ligne doit apparaître dans *Monétisation → Paiements Ko-fi*. Le don de test est envoyé avec une adresse fictive : il génère une clé (au prorata du montant) que tu peux supprimer dans la liste des clés.
 
 Frais : sur le plan gratuit, Ko-fi prélève une commission sur les adhésions et la boutique (les dons en sont exemptés), en plus des frais PayPal/Stripe. Vérifie les montants actuels sur ko-fi.com, ou passe à Ko-fi Gold si le volume le justifie.
 

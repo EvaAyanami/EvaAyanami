@@ -41,22 +41,35 @@ export function kofiLinks() {
 }
 
 /**
- * Jours de Premium accordés pour un paiement Ko-fi :
- * - abonnement : `kofiSubscriptionDays` par paiement mensuel, si le montant couvre au moins un mois ;
- * - achat (boutique) ou don : la durée de l'offre de même prix (1, 2 ou 3 mois),
- *   sinon au prorata du prix d'un mois (ex. 10 € → 60 jours) ; en dessous d'un mois, un simple merci.
+ * Jours de Premium accordés pour un paiement Ko-fi, calculés sur la grille de la boutique
+ * (par défaut 4,99 € = 30 j, 9,98 € = 60 j, 12,50 € = 90 j), quel que soit le type de paiement :
+ * on prend d'abord les offres les plus avantageuses (12,50 € → 90 j…), puis le reste au prorata
+ * du prix d'un mois. Ex. : 25 € → 180 j, 20 € → 90 + 30 + 15 = 135 j, 2,50 € → 15 j.
+ * Abonnement : + `kofiSubscriptionGraceDays` (1 j) pour éviter une coupure entre deux mensualités.
  */
 export function kofiDays(
   p: { type: string; amountCents: number; subscription: boolean },
-  s: Pick<Settings, 'shopOffers' | 'kofiSubscriptionDays' | 'kofiDonationsGivePremium'>,
+  s: Pick<Settings, 'shopOffers' | 'kofiSubscriptionGraceDays' | 'kofiDonationsGivePremium'>,
 ) {
-  const month = s.shopOffers.find((o) => o.months === 1)?.priceCents ?? 499;
-  if (p.amountCents < month) return 0;
-  if (p.subscription || p.type === 'Subscription') return s.kofiSubscriptionDays;
-  if (p.type === 'Donation' && !s.kofiDonationsGivePremium) return 0;
-  const offer = s.shopOffers.find((o) => Math.abs(o.priceCents - p.amountCents) <= 1);
-  if (offer) return offer.days;
-  return Math.floor((p.amountCents * 30) / month);
+  if (p.amountCents <= 0) return 0;
+  const subscription = p.subscription || p.type === 'Subscription';
+  if (p.type === 'Donation' && !subscription && !s.kofiDonationsGivePremium) return 0;
+  const month = s.shopOffers.find((o) => o.months === 1) ?? { priceCents: 499, days: 30 };
+  // Offres de la meilleure à la moins bonne valeur (jours par centime)
+  const offers = [...s.shopOffers].filter((o) => o.priceCents > 0).sort((a, b) => b.days / b.priceCents - a.days / a.priceCents || b.priceCents - a.priceCents);
+  let rest = p.amountCents;
+  let days = 0;
+  for (const o of offers) {
+    // Tolérance d'un centime (arrondis des moyens de paiement)
+    const n = Math.floor((rest + 1) / o.priceCents);
+    if (n > 0) {
+      days += n * o.days;
+      rest = Math.max(0, rest - n * o.priceCents);
+    }
+  }
+  days += Math.floor((rest * month.days) / month.priceCents);
+  if (days > 0 && subscription) days += s.kofiSubscriptionGraceDays;
+  return days;
 }
 
 /**

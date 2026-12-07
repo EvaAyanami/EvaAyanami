@@ -93,7 +93,7 @@ test('QCM : choix mélangés et correction cohérente', async () => {
   assert.equal((await grade(ex, { choice: position }, 'rust')).reveal?.answer, position);
 });
 
-test('Ko-fi : jours de Premium selon le paiement', async () => {
+test('Ko-fi : jours de Premium selon le montant (grille de la boutique)', async () => {
   const { kofiDays } = await import('./kofi.js');
   const s = {
     shopOffers: [
@@ -101,14 +101,19 @@ test('Ko-fi : jours de Premium selon le paiement', async () => {
       { id: 'm2', months: 2, days: 60, priceCents: 998, label: '2 mois' },
       { id: 'm3', months: 3, days: 90, priceCents: 1250, label: '3 mois', best: true },
     ],
-    kofiSubscriptionDays: 31,
+    kofiSubscriptionGraceDays: 1,
     kofiDonationsGivePremium: true,
   } as any;
-  assert.equal(kofiDays({ type: 'Subscription', amountCents: 499, subscription: true }, s), 31);
-  assert.equal(kofiDays({ type: 'Subscription', amountCents: 300, subscription: true }, s), 0);
-  assert.equal(kofiDays({ type: 'Shop Order', amountCents: 1250, subscription: false }, s), 90);
-  assert.equal(kofiDays({ type: 'Shop Order', amountCents: 998, subscription: false }, s), 60);
-  assert.equal(kofiDays({ type: 'Donation', amountCents: 1000, subscription: false }, s), 60);
-  assert.equal(kofiDays({ type: 'Donation', amountCents: 300, subscription: false }, s), 0);
+  const d = (amountCents: number, type = 'Donation', subscription = false) => kofiDays({ type, amountCents, subscription }, s);
+  assert.equal(d(499), 30);
+  assert.equal(d(998), 60);
+  assert.equal(d(1250), 90);
+  assert.equal(d(2500), 180); // 2 × 3 mois
+  assert.equal(d(2000), 135); // 3 mois + 1 mois + 2,51 € au prorata (15 j)
+  assert.equal(d(1000), 60); // 2 mois + 0,02 € (0 j)
+  assert.equal(d(250), 15); // prorata du prix d'un mois
+  assert.equal(d(1249, 'Shop Order'), 90); // tolérance d'un centime
+  assert.equal(d(499, 'Subscription', true), 31); // + 1 jour de marge
+  assert.equal(d(1250, 'Subscription', true), 91);
   assert.equal(kofiDays({ type: 'Donation', amountCents: 1000, subscription: false }, { ...s, kofiDonationsGivePremium: false }), 0);
 });
