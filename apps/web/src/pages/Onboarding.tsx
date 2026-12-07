@@ -158,7 +158,7 @@ export default function Onboarding() {
                   disabled={!answered && q.type !== 'multi'}
                   onClick={() => (qi < questions.length - 1 ? setQi(qi + 1) : finishQuestionnaire())}
                 >
-                  {qi < questions.length - 1 ? 'Suivant' : 'Terminer'} <ChevronRight size={18} />
+                  {qi < questions.length - 1 ? t('Suivant') : t('Terminer')} <ChevronRight size={18} />
                 </button>
               </div>
             </motion.div>
@@ -208,7 +208,7 @@ export default function Onboarding() {
                 {feedback && (
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
                     <MascotSays mood={feedback.correct ? 'happy' : 'sad'} size={80}>
-                      {feedback.correct ? 'Bonne réponse !' : 'Ce n’est pas grave, on ajuste la difficulté.'}
+                      {feedback.correct ? t('Bonne réponse !') : t('Ce n’est pas grave, on ajuste la difficulté.')}
                     </MascotSays>
                   </motion.div>
                 )}

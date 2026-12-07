@@ -535,7 +535,7 @@ function AdModal({ open, onClose, onBlocked }: { open: boolean; onClose: () => v
 
   const progress = ad ? 1 - left / ad.durationSec : 0;
   return (
-    <Modal open={open} onClose={onClose} title={done ? 'Merci !' : 'Publicité'}>
+    <Modal open={open} onClose={onClose} title={done ? t('Merci !') : t('Publicité')}>
       {error && <p className="font-bold text-rose-500">{error}</p>}
       {!error && !ad && !done && <p className="muted">{t("Chargement de la publicité…")}</p>}
       {done && (

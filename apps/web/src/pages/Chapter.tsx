@@ -333,7 +333,7 @@ export default function Chapter() {
                 it.generated
                   ? async (a) => {
                       const r = await api<{ correct: boolean; reveal: { answer: number }; explanation: string }>(`/assistant/practice/${it.id}/answer`, { body: { choice: a.choice } });
-                      return { correct: r.correct, score: r.correct ? 100 : 0, feedback: r.correct ? 'Bonne réponse !' : 'Ce n’est pas la bonne réponse.', explanation: r.explanation, reveal: r.reveal };
+                      return { correct: r.correct, score: r.correct ? 100 : 0, feedback: r.correct ? t('Bonne réponse !') : t('Ce n’est pas la bonne réponse.'), explanation: r.explanation, reveal: r.reveal };
                     }
                   : undefined
               }

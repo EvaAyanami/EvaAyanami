@@ -227,7 +227,7 @@ export default function Premium() {
             <div className="rounded-2xl bg-ink-50 p-3 text-sm dark:bg-ink-800/60">
               <b>{t("Préférer un abonnement mensuel ?")}</b> {plan.priceLabel}, résiliable à tout moment.
               <button type="button" className="btn-outline btn-sm mt-2 w-full" onClick={subscribe} disabled={!!busy}>
-                {plan.canManageBilling ? 'Gérer mon abonnement' : 'S’abonner chaque mois'}
+                {plan.canManageBilling ? t('Gérer mon abonnement') : t('S’abonner chaque mois')}
               </button>
             </div>
           )}

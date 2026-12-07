@@ -37,7 +37,7 @@ export default function Review() {
     if (session.done || session.i >= session.items.length) {
       return (
         <div className="mx-auto max-w-xl">
-          <Empty title={session.items.length ? 'Session de révision terminée !' : 'Rien à réviser pour le moment'} text={session.items.length ? `${session.correct}/${session.items.length} réponses justes. Les intervalles de révision ont été ajustés.` : 'Reviens plus tard : les notions apprises réapparaîtront au bon moment pour être consolidées.'}>
+          <Empty title={session.items.length ? t('Session de révision terminée !') : t('Rien à réviser pour le moment')} text={session.items.length ? `${session.correct}/${session.items.length} réponses justes. Les intervalles de révision ont été ajustés.` : t('Reviens plus tard : les notions apprises réapparaîtront au bon moment pour être consolidées.')}>
             <div className="flex gap-2">
               <button className="btn-outline" onClick={() => { setSession(null); summary.reload(); }}>{t("Retour")}</button>
               <Link to="/apprendre" className="btn-primary">{t("Apprendre")}</Link>
@@ -70,7 +70,7 @@ export default function Review() {
         />
         <div className="mt-4 flex justify-end">
           <button className={clsx('btn-primary', !answered && 'opacity-60')} onClick={() => { setAnswered(false); setSession((s) => s && { ...s, i: s.i + 1 }); }}>
-            {answered ? 'Suivant' : 'Passer'} <ChevronRight size={18} />
+            {answered ? t('Suivant') : t('Passer')} <ChevronRight size={18} />
           </button>
         </div>
       </div>

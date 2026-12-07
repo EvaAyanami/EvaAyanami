@@ -95,7 +95,7 @@ export default function Home() {
   if (error || !data) return <ErrorBox message={error ?? 'Erreur'} onRetry={reload} />;
 
   const hour = new Date().getHours();
-  const hello = hour < 6 ? 'Encore debout' : hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+  const hello = hour < 6 ? t('Encore debout') : hour < 12 ? t('Bonjour') : hour < 18 ? t('Bon après-midi') : t('Bonsoir');
   const goalDone = data.daily.xp >= data.daily.goal;
   const mood: Mood = idle ? 'sleep' : goalDone ? 'celebrate' : data.streak > 0 && !data.streakDoneToday ? 'thinking' : 'happy';
   const message = idle

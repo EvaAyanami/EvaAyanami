@@ -22,7 +22,8 @@ Le dépôt peut être privé : la CI continue de construire et publier les image
 2. Pour chaque image (*ton profil → Packages → codemori-…*) : *Package settings → Change visibility → Private*. Vérifie au même endroit, dans *Manage Actions access*, que le dépôt a le rôle **Write** (sinon la CI ne peut plus publier).
 3. Crée un jeton de lecture : GitHub → *Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token*, coche **uniquement `read:packages`**, durée « No expiration » (ou une longue durée, et note de le renouveler).
 4. Dans TrueNAS : *Apps → Configuration → Manage Container Images → Docker Registries → Add* (selon la version : *Apps → Configuration → Docker Registries*) : URI `https://ghcr.io`, utilisateur = ton nom GitHub, mot de passe = le jeton.
-5. Teste : *Apps → codemori → Edit → Save*. Les images doivent se télécharger sans erreur `unauthorized`.
+5. Donne le même jeton à **watchtower** (mises à jour automatiques) : dans le YAML, service `watchtower`, décommente `REPO_USER` et `REPO_PASS`.
+6. Teste : *Apps → codemori → Edit → Save*. Les images doivent se télécharger sans erreur `unauthorized`.
 
 Le plan gratuit de GitHub offre 2 000 minutes d'Actions par mois pour les dépôts privés : une publication complète prend ≈ 20 minutes la première fois, beaucoup moins ensuite grâce au cache.
 
@@ -83,7 +84,20 @@ Guide pas à pas avec un domaine OVH, Nginx Proxy Manager et Let's Encrypt : [no
 
 ## 6. Mises à jour
 
-Les images portent l’étiquette `latest` et chaque service a `pull_policy: always`. Après une nouvelle publication sur GitHub : *Apps → codemori → Edit → Save*. Les images sont retéléchargées et les migrations de la base sont appliquées automatiquement. Ta progression et tes comptes sont conservés dans le volume `codemori-pgdata`.
+### Automatiques (recommandé)
+
+Le YAML contient un service **watchtower** : toutes les 5 minutes, il regarde si la CI GitHub a publié de nouvelles images `latest`. Si oui, il les télécharge et redémarre **uniquement** les conteneurs Codemori (ceux qui portent le label `com.centurylinklabs.watchtower.enable: "true"`). La base de données et tes autres applications TrueNAS ne sont jamais touchées. Les migrations de la base s'appliquent au redémarrage de l'app, tes données restent dans `codemori-pgdata`.
+
+Le circuit complet : `git push` → la CI teste puis publie les images (≈ 5 à 20 min) → watchtower les récupère (≤ 5 min) → le site est à jour, sans rien ouvrir sur Internet.
+
+- **Images privées** : décommente `REPO_USER` (ton nom GitHub) et `REPO_PASS` (jeton classic avec uniquement `read:packages`) dans le service `watchtower`. Le registre ajouté dans *Apps → Configuration* sert à TrueNAS, pas à watchtower : il faut les deux.
+- **Suivre les mises à jour** : *Apps → codemori → watchtower → Logs* (lignes `Found new … image` puis `Stopping` / `Creating`).
+- **Mettre en pause** : arrête le conteneur `watchtower`. Pour figer un seul service, retire-lui son label.
+- Si les logs de watchtower affichent `client version … is too old`, la version de Docker de TrueNAS est plus récente que celle prise en charge : garde l'image `nickfedor/watchtower` (fork maintenu) ou ajoute `DOCKER_API_VERSION: "1.44"`.
+
+### Manuelles
+
+*Apps → codemori → Edit → Save* : chaque service a `pull_policy: always`, les images sont retéléchargées.
 
 Pour figer une version, remplace `:latest` par une étiquette précise, par exemple `:sha-1a2b3c4`, ou `:v1.0.0` si tu crées une étiquette Git `v1.0.0`.
 
