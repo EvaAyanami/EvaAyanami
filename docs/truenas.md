@@ -91,6 +91,8 @@ Le YAML contient un service **watchtower** : toutes les 5 minutes, il regarde si
 Le circuit complet : `git push` → la CI teste puis publie les images (≈ 5 à 20 min) → watchtower les récupère (≤ 5 min) → le site est à jour, sans rien ouvrir sur Internet.
 
 - **Images privées** : décommente `REPO_USER` (ton nom GitHub) et `REPO_PASS` (jeton classic avec uniquement `read:packages`) dans le service `watchtower`. Le registre ajouté dans *Apps → Configuration* sert à TrueNAS, pas à watchtower : il faut les deux.
+- **Version en ligne** : `https://ton-domaine/api/health` affiche le commit Git de la version qui tourne (`version`).
+- Ne pas activer `WATCHTOWER_ROLLING_RESTART` : il est incompatible avec les dépendances entre services (`depends_on`) et empêche watchtower de démarrer.
 - **Suivre les mises à jour** : *Apps → codemori → watchtower → Logs* (lignes `Found new … image` puis `Stopping` / `Creating`).
 - **Mettre en pause** : arrête le conteneur `watchtower`. Pour figer un seul service, retire-lui son label.
 - Si les logs de watchtower affichent `client version … is too old`, la version de Docker de TrueNAS est plus récente que celle prise en charge : garde l'image `nickfedor/watchtower` (fork maintenu) ou ajoute `DOCKER_API_VERSION: "1.44"`.

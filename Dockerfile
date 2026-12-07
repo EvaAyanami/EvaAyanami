@@ -48,6 +48,9 @@ COPY --from=build --chown=node:node /app/apps/api ./apps/api
 COPY --from=build --chown=node:node /app/apps/web/dist ./apps/web/dist
 COPY --chown=node:node content ./content
 COPY --chmod=0755 deploy/docker-entrypoint.sh /usr/local/bin/codemori-entrypoint
+# Commit Git de la version publiée (affiché par /api/health)
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

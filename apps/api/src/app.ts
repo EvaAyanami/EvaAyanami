@@ -103,7 +103,7 @@ export async function buildApp() {
 
   app.get('/api/health', async () => {
     await prisma.$queryRaw`SELECT 1`;
-    return { ok: true, name: config.appName };
+    return { ok: true, name: config.appName, version: process.env.APP_VERSION || 'dev' };
   });
 
   await app.register(
