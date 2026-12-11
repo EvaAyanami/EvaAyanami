@@ -190,6 +190,22 @@ const achievementSchema = z.object({
   condition: z.object({ type: z.string(), threshold: z.number().default(1), language: z.string().optional(), concept: z.string().optional() }),
 });
 
+/** Dictionnaire (onglet Révisions → Dictionnaire), généré par tools/content-gen/dictionnaire.py. */
+const dictionaryEntrySchema = z.object({
+  term: z.string().min(1),
+  full: z.string().optional(),
+  origin: z.string().default('en'),
+  fr: z.string().optional(),
+  category: z.string(),
+  definition: z.string().min(1),
+  example: z.string().optional(),
+  see: z.array(z.string()).default([]),
+  tracks: z.array(z.string()).default([]),
+  letter: z.string().length(1),
+});
+const dictionarySchema = z.object({ categories: z.record(z.string()), entries: z.array(dictionaryEntrySchema).min(1) });
+export type Dictionary = z.infer<typeof dictionarySchema>;
+
 export interface ContentBundle {
   languages: z.infer<typeof languageSchema>[];
   levels: (z.infer<typeof levelFileSchema> & { file: string })[];
@@ -197,6 +213,7 @@ export interface ContentBundle {
   placement: z.infer<typeof placementSchema>[];
   achievements: z.infer<typeof achievementSchema>[];
   glossary: GlossaryEntry[];
+  dictionary: Dictionary | null;
 }
 
 export interface GlossaryEntry {
@@ -225,7 +242,7 @@ function fmtZod(file: string, e: z.ZodError) {
 
 /** Charge et valide l'ensemble du contenu. Lève une erreur détaillée si invalide. */
 export async function loadContent(dir: string): Promise<ContentBundle> {
-  const bundle: ContentBundle = { languages: [], levels: [], projects: [], placement: [], achievements: [], glossary: [] };
+  const bundle: ContentBundle = { languages: [], levels: [], projects: [], placement: [], achievements: [], glossary: [], dictionary: null };
   const errors: string[] = [];
   for (const file of await walk(dir)) {
     const rel = relative(dir, file);
@@ -245,6 +262,18 @@ export async function loadContent(dir: string): Promise<ContentBundle> {
     else if (rel === 'achievements.yaml') bundle.achievements = parse(z.array(achievementSchema), data) ?? [];
     else if (rel === 'quiz.yaml') continue; // banque du mini-jeu, chargée par lib/quiz.ts
     else if (rel === 'glossary.yaml') bundle.glossary = (data as GlossaryEntry[]) ?? [];
+    else if (rel === 'dictionnaire.yaml') {
+      const d = parse(dictionarySchema, data);
+      if (d) {
+        bundle.dictionary = d;
+        const terms = new Set(d.entries.map((e) => e.term));
+        if (terms.size !== d.entries.length) errors.push(`${rel}: termes en double`);
+        for (const e of d.entries) {
+          if (!d.categories[e.category]) errors.push(`${rel}: « ${e.term} » — catégorie inconnue ${e.category}`);
+          for (const s of e.see) if (!terms.has(s)) errors.push(`${rel}: « ${e.term} » renvoie vers « ${s} », absent du dictionnaire`);
+        }
+      }
+    }
     else if (rel.startsWith('placement')) {
       const p = parse(placementSchema, data);
       if (p) bundle.placement.push(p);
@@ -479,6 +508,10 @@ export async function importContent(bundle: ContentBundle, { force = false, log 
   if (bundle.glossary.length) {
     const value = bundle.glossary as unknown as Prisma.InputJsonValue;
     await prisma.setting.upsert({ where: { key: 'glossary' }, create: { key: 'glossary', value }, update: { value } });
+  }
+  if (bundle.dictionary) {
+    const value = bundle.dictionary as unknown as Prisma.InputJsonValue;
+    await prisma.setting.upsert({ where: { key: 'dictionary' }, create: { key: 'dictionary', value }, update: { value } });
   }
   log(`Contenu importé : ${bundle.languages.length} langages, ${chapters} chapitres, ${exercises} exercices, ${bundle.projects.length} projets.`);
 }

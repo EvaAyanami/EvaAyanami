@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import clsx from 'clsx';
-import { ChevronRight, RotateCcw, Brain } from 'lucide-react';
+import { ChevronRight, RotateCcw, Brain, BookOpen } from 'lucide-react';
+import Dictionary from '../components/Dictionary';
 import { useApi } from '../lib/hooks';
 import { LANG_META } from '../lib/api';
 import { PageTitle, Loading, ErrorBox, ProgressBar, MascotSays, Bars, LangBadge, Empty } from '../components/ui';
@@ -17,7 +19,41 @@ interface Summary {
 }
 type Item = PublicExercise & { reviewReason: string; lapses: number };
 
+/** Onglets de la page : révisions espacées ou dictionnaire. */
+function Tabs({ tab, onTab }: { tab: 'revisions' | 'dictionnaire'; onTab: (t: 'revisions' | 'dictionnaire') => void }) {
+  const items = [
+    { id: 'revisions' as const, label: t('Révisions'), icon: RotateCcw },
+    { id: 'dictionnaire' as const, label: t('Dictionnaire'), icon: BookOpen },
+  ];
+  return (
+    <div className="mb-6 inline-flex rounded-2xl bg-ink-100 p-1 dark:bg-ink-800" role="tablist">
+      {items.map(({ id, label, icon: Icon }) => (
+        <button key={id} role="tab" aria-selected={tab === id} onClick={() => onTab(id)} className={clsx('relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-black transition', tab === id ? 'text-brand-600 dark:text-white' : 'text-ink-500 hover:text-ink-700 dark:text-ink-300')}>
+          {tab === id && <motion.span layoutId="review-tab" className="absolute inset-0 rounded-xl bg-white shadow dark:bg-ink-700" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+          <Icon size={16} className="relative" /> <span className="relative">{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export default function Review() {
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('onglet') === 'dictionnaire' ? 'dictionnaire' : 'revisions';
+  const setTab = (v: 'revisions' | 'dictionnaire') => setParams(v === 'dictionnaire' ? { onglet: 'dictionnaire' } : {}, { replace: true });
+  if (tab === 'dictionnaire') {
+    return (
+      <div>
+        <PageTitle title={t('Dictionnaire')} subtitle={t('Tous les mots de l’informatique, dans leur langue d’origine avec leur traduction française.')} />
+        <Tabs tab={tab} onTab={setTab} />
+        <Dictionary />
+      </div>
+    );
+  }
+  return <ReviewTab onTab={setTab} />;
+}
+
+function ReviewTab({ onTab }: { onTab: (v: 'revisions' | 'dictionnaire') => void }) {
   const summary = useApi<Summary>('/review/summary');
   const [language, setLanguage] = useState<string | null>(null);
   const [session, setSession] = useState<{ items: Item[]; i: number; correct: number; done: boolean } | null>(null);
@@ -84,6 +120,7 @@ export default function Review() {
   return (
     <div>
       <PageTitle title={t("Révisions")} subtitle="Répétition espacée : tes anciennes erreurs, les notions fragiles et celles que tu risques d’oublier reviennent au bon moment." />
+      <Tabs tab="revisions" onTab={onTab} />
       <MascotSays mood={totalDue ? 'explain' : 'happy'} className="mb-6">
         {totalDue ? `${totalDue} notion${totalDue > 1 ? 's' : ''} à réviser maintenant. Quelques minutes suffisent pour consolider ta mémoire !` : 'Tout est à jour ! Les prochaines révisions arriveront automatiquement.'}
       </MascotSays>
