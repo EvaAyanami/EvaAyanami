@@ -17,6 +17,7 @@ import placementRoutes from './routes/placement.js';
 import progressRoutes from './routes/progress.js';
 import profileRoutes from './routes/profile.js';
 import assistantRoutes from './routes/assistant.js';
+import dictionaryRoutes from './routes/dictionary.js';
 import adminRoutes from './routes/admin.js';
 import billingRoutes from './routes/billing.js';
 import friendRoutes from './routes/friends.js';
@@ -116,6 +117,7 @@ export async function buildApp() {
       await api.register(progressRoutes);
       await api.register(profileRoutes);
       await api.register(assistantRoutes);
+      await api.register(dictionaryRoutes);
       await api.register(adminRoutes);
       await api.register(adminBillingRoutes);
       await api.register(billingRoutes);
