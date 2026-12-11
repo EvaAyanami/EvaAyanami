@@ -92,6 +92,7 @@ Le circuit complet : `git push` → la CI teste puis publie les images (≈ 5 à
 
 - **Images privées** : décommente `REPO_USER` (ton nom GitHub) et `REPO_PASS` (jeton classic avec uniquement `read:packages`) dans le service `watchtower`. Le registre ajouté dans *Apps → Configuration* sert à TrueNAS, pas à watchtower : il faut les deux.
 - **Version en ligne** : `https://ton-domaine/api/health` affiche le commit Git de la version qui tourne (`version`).
+- Garder `WATCHTOWER_REVIVE_STOPPED: "true"` : les bacs à sable (sandbox-*) sont relancés après leur mise à jour et s'arrêtent aussitôt. Sinon ils restent à l'état « Créé » et TrueNAS affiche l'app en « Deploying » alors qu'elle fonctionne.
 - Ne pas activer `WATCHTOWER_ROLLING_RESTART` : il est incompatible avec les dépendances entre services (`depends_on`) et empêche watchtower de démarrer.
 - **Suivre les mises à jour** : *Apps → codemori → watchtower → Logs* (lignes `Found new … image` puis `Stopping` / `Creating`).
 - **Mettre en pause** : arrête le conteneur `watchtower`. Pour figer un seul service, retire-lui son label.
